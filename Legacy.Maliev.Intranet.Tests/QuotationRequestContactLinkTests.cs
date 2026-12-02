@@ -13,6 +13,7 @@ public sealed class QuotationRequestContactLinkTests
     [Theory]
     [InlineData("customer+work@example.test", "+66 (2) 123-4567", "mailto:customer%2Bwork@example.test", "tel:+6621234567")]
     [InlineData("customer@example.test?subject=unsafe", "123?body=unsafe", null, null)]
+    [InlineData("customer@example.test", "66+123", "mailto:customer@example.test", null)]
     [InlineData("", "", null, null)]
     public void PersistedContact_UsesSafeLinks(string email, string phone, string? mailHref, string? phoneHref)
     {
