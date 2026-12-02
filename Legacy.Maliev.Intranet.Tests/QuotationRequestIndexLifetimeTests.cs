@@ -11,8 +11,10 @@ namespace Legacy.Maliev.Intranet.Tests;
 
 public sealed class QuotationRequestIndexLifetimeTests
 {
-    [Fact]
-    public async Task EarlierFailedSearchCannotReplaceNewerSuccessfulResults()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EarlierFailedSearchCannotReplaceNewerSuccessfulResults(bool invalidJson)
     {
         using var context = new BunitContext();
         context.Services.AddLocalization();
@@ -28,7 +30,9 @@ public sealed class QuotationRequestIndexLifetimeTests
             await handler.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
             page.Search = "new";
             await Load(page).WaitAsync(TimeSpan.FromSeconds(5));
-            handler.Older.TrySetException(new HttpRequestException("synthetic failure"));
+            handler.Older.TrySetException(invalidJson
+                ? new System.Text.Json.JsonException("synthetic invalid JSON")
+                : new HttpRequestException("synthetic failure"));
             await older.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.Null(typeof(RequestIndex).GetField("error", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(page));
             Assert.NotNull(typeof(RequestIndex).GetField("page", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(page));
