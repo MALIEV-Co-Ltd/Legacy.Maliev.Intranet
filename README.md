@@ -1,6 +1,8 @@
 # Legacy.Maliev.Intranet
 
-Public .NET 10 migration target replacing the tightly coupled private legacy Intranet.
+Public .NET 11 migration target replacing the tightly coupled private legacy Intranet.
+Protected `main` currently targets .NET 10. The native .NET 11 transition is in
+progress and remains subject to the existing validation and protected-merge gates.
 
 The approved employee UI architecture is being introduced alongside the compatibility
 application so routes can move independently without a flag-day rewrite:
