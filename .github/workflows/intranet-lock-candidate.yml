@@ -1,0 +1,97 @@
+name: Check Intranet package locks
+on:
+  push:
+    branches: [codex/intranet-bff-locks-r5-20261209]
+permissions:
+  contents: read
+jobs:
+  validate-locks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    env:
+      MalievWorkspaceRoot: ${{ github.workspace }}/.dependencies
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/intranet-locked-sdk
+          DOTNET_MULTILEVEL_LOOKUP: '0'
+        with:
+          dotnet-version: 10.0.402
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
+          ref: 02377791d346e25216c114522b3bfdb6f0f19a16
+          path: .dependencies/Legacy.Maliev.ServiceDefaults
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
+          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          path: .dependencies/Legacy.Maliev.CompatibilityContracts
+          persist-credentials: false
+      - name: Generate and verify exact lockfiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GITHUB_ACTIONS=false
+          # Match protected PR validation and retain the CompatibilityContracts project reference.
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 4b9a5d72bf899433c68d146639428359cd1cd8ad
+          dotnet="$RUNNER_TEMP/intranet-locked-sdk/dotnet"
+          test -x "$dotnet"
+          printf 'SDK selected: %s\n' "$("$dotnet" --version)"
+          test "$("$dotnet" --version)" = 10.0.402
+          printf 'Exact parent and SDK admitted\n'
+          test "$(git hash-object Legacy.Maliev.Intranet.Bff/Legacy.Maliev.Intranet.Bff.csproj)" = cac944539ab48304800283e2f28b42b89c734c2c
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = 02377791d346e25216c114522b3bfdb6f0f19a16
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          for dependency in Legacy.Maliev.ServiceDefaults Legacy.Maliev.CompatibilityContracts; do
+            cp "build/nuget-locks/$dependency/packages.lock.json" ".dependencies/$dependency/src/$dependency/packages.lock.json"
+          done
+          bff=Legacy.Maliev.Intranet.Bff/Legacy.Maliev.Intranet.Bff.csproj
+          browser=Legacy.Maliev.Intranet.BrowserTests/Legacy.Maliev.Intranet.BrowserTests.csproj
+          tests=Legacy.Maliev.Intranet.Tests/Legacy.Maliev.Intranet.Tests.csproj
+          props=(-p:UseLocalMalievDependencies=true -warnaserror)
+          # Regenerate only in this disposable checkout. Two consumers and the BFF must subsequently restore in locked mode.
+          timeout --signal=TERM --kill-after=20s 7m "$dotnet" restore "$browser" --force-evaluate "${props[@]}"
+          locknames=(Legacy.Maliev.Intranet.Bff Legacy.Maliev.Intranet.BrowserTests Legacy.Maliev.Intranet.Tests)
+          printf '%s/packages.lock.json\n' "${locknames[@]}" | sort > "$RUNNER_TEMP/expected"
+          git diff --name-only | sort > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          for dependency in Legacy.Maliev.ServiceDefaults Legacy.Maliev.CompatibilityContracts; do
+            echo "Restoring the committed producer lock before strict validation: $dependency"
+            cp "build/nuget-locks/$dependency/packages.lock.json" ".dependencies/$dependency/src/$dependency/packages.lock.json"
+          done
+          for project in "$bff" "$tests" "$browser" Legacy.Maliev.Intranet/Legacy.Maliev.Intranet.csproj; do
+            timeout --signal=TERM --kill-after=20s 3m "$dotnet" restore "$project" --locked-mode --force "${props[@]}"
+          done
+          for dependency in Legacy.Maliev.ServiceDefaults Legacy.Maliev.CompatibilityContracts; do
+            cmp "build/nuget-locks/$dependency/packages.lock.json" ".dependencies/$dependency/src/$dependency/packages.lock.json"
+          done
+          git diff --name-only | sort > "$RUNNER_TEMP/actual"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          projects = ['Legacy.Maliev.Intranet.Bff', 'Legacy.Maliev.Intranet.Tests', 'Legacy.Maliev.Intranet.BrowserTests']
+          for p in projects:
+              row = json.loads(Path(p, 'packages.lock.json').read_text())['dependencies']['net10.0']['Microsoft.AspNetCore.Components.WebAssembly.Server']
+              assert row['resolved'] == '10.0.14' and row['contentHash'], p
+              assert 'legacy.maliev.compatibilitycontracts' in json.loads(Path(p, 'packages.lock.json').read_text())['dependencies']['net10.0'], p
+          PY
+          mkdir -p "$RUNNER_TEMP/intranet-lockfiles"
+          git diff --check
+          git diff --binary -- "${locknames[@]/%//packages.lock.json}" > "$RUNNER_TEMP/intranet-lockfiles/intranet-lockfiles.patch"
+          test -s "$RUNNER_TEMP/intranet-lockfiles/intranet-lockfiles.patch"
+          sha256sum "$RUNNER_TEMP/intranet-lockfiles/intranet-lockfiles.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: intranet-lockfiles
+          path: ${{ runner.temp }}/intranet-lockfiles/intranet-lockfiles.patch
+          if-no-files-found: error
+          retention-days: 3
