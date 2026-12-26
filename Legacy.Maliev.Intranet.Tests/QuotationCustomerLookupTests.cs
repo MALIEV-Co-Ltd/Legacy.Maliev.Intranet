@@ -18,7 +18,11 @@ public sealed class QuotationCustomerLookupTests
     public async Task SearchBoundsAndEncodesQueryThenSelectsThroughCallback()
     {
         using var fixture = new Fixture(_ => Task.FromResult(Customers(41, 12)));
-        fixture.Component.Find(SearchBox).Input(new string('X', 101));
+        var search = fixture.Component.Find(SearchBox);
+        Assert.Equal("search", search.GetAttribute("type"));
+        Assert.Equal("100", search.GetAttribute("maxlength"));
+        Assert.False(string.IsNullOrWhiteSpace(fixture.Component.Find("label[for='quotation-customer-search']").TextContent));
+        search.Input(new string('X', 101));
         await fixture.SearchAsync().WaitAsync(Deadline);
         Assert.Empty(fixture.Handler.Queries);
 

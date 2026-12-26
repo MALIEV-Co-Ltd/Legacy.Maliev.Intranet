@@ -3,11 +3,8 @@
 @inject IStringLocalizer<QuotationCustomerLookup> Text
 
 <div class="quotation-create__customer">
-    <ShadcnField Disabled="@Disabled">
-        <ShadcnFieldLabel For="quotation-customer-search">@Text["CustomerSearch"]</ShadcnFieldLabel>
-        <input id="quotation-customer-search" class="shadcn-input" type="search" maxlength="@MaximumSearchLength"
-               disabled="@Disabled" @bind="search" @bind:event="oninput" @bind:after="ResetSearch" />
-    </ShadcnField>
+    <WorkspaceSearchInput Id="quotation-customer-search" Label="@Text["CustomerSearch"]" MaximumLength="@MaximumSearchLength"
+                          Disabled="@Disabled" @bind-Value="search" @bind-Value:after="ResetSearch" />
     <ShadcnButton ButtonType="ShadcnButtonType.Button" Variant="ShadcnButtonVariant.Outline"
                   OnClick="SearchAsync" Disabled="@(Disabled || string.IsNullOrWhiteSpace(search))">@Text["Search"]</ShadcnButton>
 </div>

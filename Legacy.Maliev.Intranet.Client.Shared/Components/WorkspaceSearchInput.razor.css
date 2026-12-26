@@ -1,0 +1,39 @@
+.workspace-search {
+    display: grid;
+    gap: .375rem;
+    min-inline-size: 0;
+    color: var(--workspace-ink);
+}
+
+.workspace-search label {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.workspace-search input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--workspace-target);
+    padding-inline: .75rem;
+    color: inherit;
+    background: var(--workspace-surface);
+    border: 1px solid var(--workspace-muted);
+    border-radius: var(--workspace-radius);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.workspace-search input::placeholder {
+    color: var(--workspace-muted);
+    opacity: 1;
+}
+
+.workspace-search input:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+.workspace-search input:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}

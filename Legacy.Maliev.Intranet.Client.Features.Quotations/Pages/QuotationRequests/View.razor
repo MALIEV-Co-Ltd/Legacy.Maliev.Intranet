@@ -52,7 +52,7 @@
                         <SafeEmailLink Email="@detail.Request.Email" />
                         @if (PhoneLink(detail.Request.TelephoneNumber) is { } phoneLink)
                         {
-                            <a href="@phoneLink">@detail.Request.TelephoneNumber</a>
+                            <LegacyLink Href="@phoneLink" Role="LegacyLinkRole.Inline">@detail.Request.TelephoneNumber</LegacyLink>
                         }
                         else if (!string.IsNullOrWhiteSpace(detail.Request.TelephoneNumber))
                         {
