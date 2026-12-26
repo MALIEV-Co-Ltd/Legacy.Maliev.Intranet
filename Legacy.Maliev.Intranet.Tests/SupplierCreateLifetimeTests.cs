@@ -5,7 +5,7 @@ using System.Text;
 using Bunit;
 using Legacy.Maliev.Intranet.Client.Features.Procurement.Pages;
 using Legacy.Maliev.Intranet.Contracts;
-using Maliev.ShadcnBlazor.Components.Forms;
+using Legacy.Maliev.Intranet.Client.Shared.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,8 +27,10 @@ public sealed class SupplierCreateLifetimeTests
         context.Services.AddSingleton(http);
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         var cut = context.Render<SupplierCreate>();
-        cut.WaitForAssertion(() => Assert.Contains(cut.FindComponent<ShadcnSelect<int>>().Instance.Options, option => option.Value == 66 && option.Text == "Thailand"));
-        var select = cut.FindComponent<ShadcnSelect<int>>();
+        cut.WaitForAssertion(() => Assert.Equal("Thailand", cut.Find("#supplier-country-id option[value='66']").TextContent));
+        Assert.False(cut.Find("#supplier-country-id").HasAttribute("disabled"));
+        Assert.Equal("false", cut.Find("#supplier-country-id").GetAttribute("aria-required"));
+        var select = cut.FindComponent<WorkspaceSelect<int>>();
         Assert.False(select.Instance.Required);
         Assert.NotNull(select.Instance.ValueExpression);
         var model = (SupplierCreateRequest)Field(cut.Instance, "model")!;
@@ -40,13 +42,20 @@ public sealed class SupplierCreateLifetimeTests
         model.Address1 = "1 Main Road";
         await cut.InvokeAsync(async () => { await editContext.ValidateAsync(); });
         cut.Render();
-        Assert.True(cut.FindComponent<ShadcnSelect<int>>().Instance.Required);
+        Assert.True(cut.FindComponent<WorkspaceSelect<int>>().Instance.Required);
+        Assert.Equal("true", cut.Find("#supplier-country-id").GetAttribute("aria-required"));
         var error = Assert.Single(editContext.GetValidationMessages(countryField));
         Assert.Contains(error, cut.Markup, StringComparison.Ordinal);
-        await cut.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync(66));
+        await cut.Find("#supplier-country-id").ChangeAsync("66");
+        Assert.True(editContext.IsModified(countryField));
         await cut.InvokeAsync(async () => { await editContext.ValidateAsync(); });
         Assert.Equal(66, model.CountryId);
         Assert.Empty(editContext.GetValidationMessages(countryField));
+        foreach (var invalid in new[] { "0", "-1", "99999", "" })
+        {
+            await cut.Find("#supplier-country-id").ChangeAsync(invalid);
+            Assert.Equal(66, model.CountryId);
+        }
     }
 
     [Fact]
@@ -115,8 +124,8 @@ public sealed class SupplierCreateLifetimeTests
                 handler.Release.TrySetResult(new HttpResponseMessage(status));
                 await pending.WaitAsync(TimeSpan.FromSeconds(5));
                 page.Render();
-                Assert.Contains(expected, page.Find("main").TextContent, StringComparison.Ordinal);
-                Assert.Contains(warning, page.Find("main").TextContent, StringComparison.Ordinal);
+                Assert.Contains(expected, page.Find("[role=alert]").TextContent, StringComparison.Ordinal);
+                Assert.Contains(warning, page.Find("[role=alert]").TextContent, StringComparison.Ordinal);
                 Assert.True((bool)Field(page.Instance, "outcomeUnknown")!);
             }
             finally { handler.Release.TrySetResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)); await pending.WaitAsync(TimeSpan.FromSeconds(5)); }

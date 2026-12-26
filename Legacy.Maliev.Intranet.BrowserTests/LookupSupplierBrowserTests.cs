@@ -25,7 +25,7 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
         await page.GotoAsync(new Uri(server.BaseUri, "/Suppliers/Create").AbsoluteUri);
         await page.Locator("#supplier-address-1").FillAsync("1 Main Road");
         await page.Locator("#supplier-address-2").FillAsync("Floor 2");
-        await page.Locator("#supplier-country-id").FillAsync("66");
+        await page.Locator("#supplier-country-id").SelectOptionAsync("66");
         await page.Locator("#supplier-city").FillAsync("Manual city");
         await page.Locator("#supplier-state").FillAsync("Manual province");
         await page.Locator("#supplier-postal-code").FillAsync("99999");
@@ -38,6 +38,8 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
         await Assertions.Expect(page.Locator("#supplier-city")).ToHaveValueAsync("Manual city");
         await Assertions.Expect(page.Locator("#supplier-state")).ToHaveValueAsync("Manual province");
         await Assertions.Expect(page.Locator("#supplier-postal-code")).ToHaveValueAsync("99999");
+        await Assertions.Expect(result).ToHaveValueAsync(string.Empty);
+        Assert.True(await result.EvaluateAsync<bool>("el => el.getBoundingClientRect().height >= 44"));
         await result.FocusAsync();
         await result.PressAsync("ArrowDown");
         await result.PressAsync("Enter");
@@ -88,6 +90,8 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
             response => response.Url.Contains("/bff/lookups/companies/search", StringComparison.Ordinal));
         var result = page.Locator("#supplier-company-lookup-results");
         await Assertions.Expect(result).ToBeEnabledAsync();
+        await Assertions.Expect(result).ToHaveValueAsync(string.Empty);
+        Assert.True(await result.EvaluateAsync<bool>("el => el.getBoundingClientRect().height >= 44"));
         await result.FocusAsync();
         await result.PressAsync("ArrowDown");
         await result.PressAsync("Enter");
@@ -134,7 +138,7 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
         await page.GotoAsync(new Uri(server.BaseUri, "/Suppliers/Create").AbsoluteUri);
         await page.Locator("#supplier-address-1").FillAsync("Original street");
         await page.Locator("#supplier-address-2").FillAsync("Floor 2");
-        await page.Locator("#supplier-country-id").FillAsync("66");
+        await page.Locator("#supplier-country-id").SelectOptionAsync("66");
         await page.Locator("#supplier-address-lookup-enabled").ClickAsync();
         await page.Locator("#supplier-address-lookup-paste").FillAsync(pasted);
         await page.GetByRole(AriaRole.Button, new() { Name = "Extract address fields", Exact = true }).ClickAsync();
@@ -143,6 +147,7 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
         await Assertions.Expect(page.Locator("#supplier-address-lookup-preview-detail")).ToHaveValueAsync("1 Main Road");
         await Assertions.Expect(page.Locator("#supplier-address-1")).ToHaveValueAsync("Original street");
         var candidate = page.GetByRole(AriaRole.Combobox, new() { Name = "Matching address and postcode", Exact = true });
+        await Assertions.Expect(candidate).ToHaveValueAsync(string.Empty);
         await candidate.FocusAsync();
         await candidate.PressAsync("ArrowDown");
         await candidate.PressAsync("Enter");
@@ -160,12 +165,82 @@ public sealed class LookupSupplierBrowserTests(IntranetClientServerFixture serve
         await Assertions.Expect(page.Locator("#blazor-error-ui")).ToBeHiddenAsync();
     }
 
-    private static Task SessionAsync(IPage page) => page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()
+    [Fact]
+    public async Task ThaiMobileTaxLookup_RequiresAnExplicitSelectionAndPreservesManualFields()
     {
-        ContentType = "application/json",
-        Body = JsonSerializer.Serialize(new
-        { isAuthenticated = true, employeeId = "staff", displayName = "Staff", roles = new[] { "Employee" }, csrfToken = "csrf", permissions = new[] { "legacy-catalog.locations.read", "legacy-catalog.companies.read" } })
-    }));
+        await using var context = await playwright.Browser.NewContextAsync(new()
+        {
+            ViewportSize = new() { Width = 375, Height = 844 },
+            HasTouch = true,
+            ReducedMotion = ReducedMotion.Reduce,
+        });
+        await context.AddInitScriptAsync("localStorage.setItem('maliev_culture', 'th-TH')");
+        var page = await context.NewPageAsync();
+        await SessionAsync(page);
+        var requests = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        await page.RouteAsync("**/bff/lookups/companies/search?**", route =>
+        {
+            requests.Enqueue(route.Request.Method + " " + new Uri(route.Request.Url).PathAndQuery);
+            return route.FulfillAsync(new()
+            {
+                ContentType = "application/json",
+                Body = """
+                {"outcome":"matches","provider":"creden","capability":"suggestion","hasMore":false,"items":[{"nameTh":"บริษัท ทดสอบ","nameEn":"Test company","taxId":"0123456789012","retrievedAt":"2026-10-06T01:00:00+00:00"}]}
+                """,
+            });
+        });
+        await page.GotoAsync(new Uri(server.BaseUri, "/Suppliers/Create").AbsoluteUri);
+        var field = page.GetByRole(AriaRole.Searchbox, new() { Name = "ชื่อบริษัทหรือเลขประจำตัวผู้เสียภาษี", Exact = true });
+        await field.WaitForAsync();
+        await page.Locator("#supplier-name").FillAsync("Manual company");
+        await page.Locator("#supplier-website").FillAsync("https://example.test");
+        await page.GetByRole(AriaRole.Checkbox, new() { Name = "ค้นหาด้วยเลขประจำตัวผู้เสียภาษี", Exact = true }).TapAsync();
+        await field.FillAsync("012345678901");
+        await page.GetByText("กรอกอย่างน้อย 13 ตัวอักษร", new() { Exact = true }).WaitForAsync();
+        Assert.Empty(requests);
+        var result = page.Locator("#supplier-company-lookup-results");
+        await Assertions.Expect(result).ToBeDisabledAsync();
+        await field.FillAsync("0123456789012");
+        await Assertions.Expect(result).ToBeEnabledAsync();
+        await Assertions.Expect(result).ToHaveValueAsync(string.Empty);
+        await Assertions.Expect(page.Locator("#supplier-name")).ToHaveValueAsync("Manual company");
+        await result.SelectOptionAsync(new SelectOptionValue { Label = "บริษัท ทดสอบ · 0123456789012" });
+        await Assertions.Expect(page.Locator("#supplier-name")).ToHaveValueAsync("บริษัท ทดสอบ");
+        await Assertions.Expect(page.Locator("#supplier-tax-number")).ToHaveValueAsync("0123456789012");
+        await Assertions.Expect(page.Locator("#supplier-website")).ToHaveValueAsync("https://example.test");
+        Assert.Equal("GET /bff/lookups/companies/search?q=0123456789012&queryType=tax-id&language=th&limit=20", Assert.Single(requests));
+        Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth + 1"));
+        Assert.Single(await page.GetByRole(AriaRole.Main).AllAsync());
+        await Assertions.Expect(page.Locator("#blazor-error-ui")).ToBeHiddenAsync();
+    }
+
+    private static async Task SessionAsync(IPage page)
+    {
+        await page.RouteAsync("https://accounts.google.com/**", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/javascript",
+            Body = string.Empty,
+        }));
+        await page.RouteAsync("**/bff/suppliers/create-countries", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/json",
+            Body = JsonSerializer.Serialize(new[] { new { id = 66, name = "Thailand" } }),
+        }));
+        await page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/json",
+            Body = JsonSerializer.Serialize(new
+            {
+                isAuthenticated = true,
+                employeeId = "staff",
+                displayName = "Staff",
+                roles = new[] { "Employee" },
+                csrfToken = "csrf",
+                permissions = new[] { "legacy-catalog.locations.read", "legacy-catalog.companies.read" },
+            }),
+        }));
+    }
+
     private const string Province = """{"code":"10","nameTh":"กรุงเทพมหานคร","nameEn":"Bangkok","provinceCode":null,"districtCode":null}""";
     private const string District = """{"code":"1033","nameTh":"คลองเตย","nameEn":"Khlong Toei","provinceCode":"10","districtCode":null}""";
     private const string Subdistrict = """{"code":"103301","nameTh":"คลองเตย","nameEn":"Khlong Toei","provinceCode":null,"districtCode":"1033"}""";

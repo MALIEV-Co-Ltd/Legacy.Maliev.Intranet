@@ -14,9 +14,12 @@ public sealed class SupplierViewWasmMigrationContractTests
         Assert.Contains("@page \"/Suppliers/View\"", page, StringComparison.Ordinal);
         Assert.Contains("@attribute [Authorize]", page, StringComparison.Ordinal);
         Assert.Contains("[SupplyParameterFromQuery", page, StringComparison.Ordinal);
-        Assert.Contains("$\"/bff/suppliers/{Id}\"", page, StringComparison.Ordinal);
-        Assert.Contains("HttpMethod.Put", page, StringComparison.Ordinal);
-        Assert.Contains("HttpMethod.Delete", page, StringComparison.Ordinal);
+        Assert.Equal(3, Count(page, "var requestedId = Id;"));
+        Assert.Contains("Http.GetForPresentationAsync($\"/bff/suppliers/{requestedId}\")", page, StringComparison.Ordinal);
+        Assert.Contains("SendWriteAsync(HttpMethod.Put, revision, requestedId)", page, StringComparison.Ordinal);
+        Assert.Contains("SendWriteAsync(HttpMethod.Delete, revision, requestedId)", page, StringComparison.Ordinal);
+        Assert.Contains("new HttpRequestMessage(method, $\"/bff/suppliers/{requestedId}\")", page, StringComparison.Ordinal);
+        Assert.Contains("!disposed && Id == requestedId && Volatile.Read(ref loadRevision) == revision", page, StringComparison.Ordinal);
         Assert.Equal(1, Count(page, "X-CSRF-TOKEN"));
         Assert.Contains("<EditForm", page, StringComparison.Ordinal);
         Assert.Contains("<DataAnnotationsValidator", page, StringComparison.Ordinal);

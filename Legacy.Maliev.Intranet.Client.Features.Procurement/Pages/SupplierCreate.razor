@@ -9,7 +9,7 @@
 
 <PageTitle>@Text["PageTitle"]</PageTitle>
 
-<main class="supplier-editor-page">
+<div class="supplier-editor-page">
     <header class="operations-page-header"><div><h1>@Text["CreateSupplier"]</h1><p>@Text["Procurement"]</p></div></header>
     @if (!string.IsNullOrWhiteSpace(error))
     {
@@ -43,7 +43,7 @@
                 <ProcurementInputField TValue="string" Id="supplier-city" Label="@Text["City"]" @bind-Value="model.City" />
                 <ProcurementInputField TValue="string" Id="supplier-state" Label="@Text["State"]" @bind-Value="model.State" />
                 <ProcurementInputField TValue="string" Id="supplier-postal-code" Label="@Text["PostalCode"]" @bind-Value="model.PostalCode" />
-                <ProcurementSelectField TValue="int" Id="supplier-country-id" Label="@Text["CountryId"]" @bind-Value="model.CountryId" Options="@CountryOptions" Placeholder="@Text["SelectCountry"]" Required="@model.HasAnyAddress()" Disabled="@(submitting || countriesLoading || countries.Count == 0)" />
+                <SupplierCountrySelect Id="supplier-country-id" Label="@Text["CountryId"]" @bind-Value="model.CountryId" Countries="@countries" Placeholder="@Text["SelectCountry"]" Required="@model.HasAnyAddress()" Disabled="@(submitting || countriesLoading || countries.Count == 0)" />
                 @if (countryError is not null) { <div role="alert">@countryError <ShadcnButton ButtonType="ShadcnButtonType.Button" Variant="ShadcnButtonVariant.Outline" OnClick="LoadCountriesAsync" Disabled="@(submitting || countriesLoading)">@Text["RetryCountries"]</ShadcnButton></div> }
             </div>
         </section>
@@ -53,7 +53,7 @@
             <LegacyLink Href="/Suppliers/Index" Role="LegacyLinkRole.Navigation" Disabled="@submitting" AriaLabel="@Text["Cancel"]">@Text["Cancel"]</LegacyLink>
         </div>
     </EditForm>
-</main>
+</div>
 
 @code {
     private void ApplyCompanySuggestion(LookupCompany value)
@@ -85,7 +85,6 @@
     private IReadOnlyList<EmployeeAdministrationCountry> countries = [];
     private bool countriesLoading;
     private string? countryError;
-    private IReadOnlyList<ShadcnSelectOption<int>> CountryOptions => countries.Select(country => new ShadcnSelectOption<int>(country.Id, country.Name)).ToArray();
 
     protected override void OnInitialized() => editContext = new EditContext(model);
     protected override Task OnInitializedAsync() => LoadCountriesAsync();

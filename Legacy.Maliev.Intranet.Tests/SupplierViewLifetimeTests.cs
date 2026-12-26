@@ -4,7 +4,6 @@ using System.Text;
 using Bunit;
 using Legacy.Maliev.Intranet.Client.Features.Procurement.Pages;
 using Legacy.Maliev.Intranet.Contracts;
-using Maliev.ShadcnBlazor.Components.Forms;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -31,14 +30,18 @@ public sealed class SupplierViewLifetimeTests
             page.WaitForAssertion(() =>
             {
                 Assert.Contains("Supplier", page.Markup, StringComparison.Ordinal);
-                Assert.True(page.FindComponent<ShadcnSelect<int>>().Instance.Disabled);
+                Assert.True(page.Find("#supplier-edit-country-id").HasAttribute("disabled"));
             });
             Assert.False(handler.Release.Task.IsCompleted);
             handler.Release.TrySetResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("[{\"id\":66,\"name\":\"Thailand\"}]", Encoding.UTF8, "application/json"),
             });
-            page.WaitForAssertion(() => Assert.Contains(page.FindComponent<ShadcnSelect<int>>().Instance.Options, option => option.Value == 66 && option.Text == "Thailand"));
+            page.WaitForAssertion(() =>
+            {
+                Assert.Equal("Thailand", page.Find("#supplier-edit-country-id option[value='66']").TextContent);
+                Assert.False(page.Find("#supplier-edit-country-id").HasAttribute("disabled"));
+            });
         }
         finally
         {
@@ -68,9 +71,9 @@ public sealed class SupplierViewLifetimeTests
         var page = context.Render<SupplierView>();
         page.WaitForAssertion(() =>
         {
-            var options = page.FindComponent<ShadcnSelect<int>>().Instance.Options;
-            Assert.Contains(options, option => option.Value == 66 && option.Text == "Thailand");
-            Assert.Contains(options, option => option.Value == 99);
+            Assert.Equal("Thailand", page.Find("#supplier-edit-country-id option[value='66']").TextContent);
+            Assert.Contains("99", page.Find("#supplier-edit-country-id option[value='99']").TextContent, StringComparison.Ordinal);
+            Assert.Equal("99", page.Find("#supplier-edit-country-id").GetAttribute("value"));
         });
     }
 

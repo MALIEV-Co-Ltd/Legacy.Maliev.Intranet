@@ -68,6 +68,9 @@ public sealed partial class NativeShadcnComponentConformanceTests
         {
             "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceSearchInput.razor" => ["<input"],
             "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceButton.razor" => ["<button"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceCheckbox.razor" => ["<input"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceSelect.razor" => ["<select"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceTextarea.razor" => ["<textarea"],
             "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor" => ["<select"],
             "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor" => ["<input", "<table"],
             _ => [],

@@ -1,12 +1,8 @@
-<div class="workspace-search">
-    @if (!HideLabel)
-    {
-        <label for="@Id">@Label</label>
-    }
-    <input id="@Id" type="search" maxlength="@MaximumLength" placeholder="@Placeholder" autocomplete="off"
+<WorkspaceField Id="@Id" Label="@Label" HideLabel="@HideLabel">
+    <input id="@Id" type="search" maxlength="@MaximumLength" inputmode="@InputMode" placeholder="@Placeholder" autocomplete="off"
            aria-label="@(HideLabel ? Label : null)" disabled="@Disabled"
            value="@Value" @oninput="OnInputAsync" @onkeydown="@OnKeyDown" />
-</div>
+</WorkspaceField>
 
 @code {
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
@@ -14,6 +10,7 @@
     [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
     [Parameter, EditorRequired] public EventCallback<string> ValueChanged { get; set; }
     [Parameter] public EventCallback<KeyboardEventArgs> OnKeyDown { get; set; }
+    [Parameter] public string? InputMode { get; set; }
     [Parameter] public int? MaximumLength { get; set; }
     [Parameter] public string? Placeholder { get; set; }
     [Parameter] public bool Disabled { get; set; }

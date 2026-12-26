@@ -4,16 +4,15 @@
 @inject IStringLocalizer<LookupResources> Text
 
 <div class="lookup-search-field">
-    <ShadcnFormField Id="@Id" Label="@Label" Disabled="@Disabled">
-        <Control><ShadcnInput TValue="string" id="@Id" Value="@query" ValueChanged="ChangeQueryAsync" Disabled="@Disabled" Placeholder="@Text["Search"]" maxlength="128" /></Control>
-    </ShadcnFormField>
-    <ShadcnFormField Id="@(Id + "-results")" Label="@Text["Results", Label]" Disabled="@Disabled">
-        <Control><ShadcnSelect TValue="TItem" id="@(Id + "-results")" Value="@Value" ValueChanged="ChooseAsync" Options="@Options" Placeholder="@Text["Choose"]" Disabled="@(Disabled || loading)" /></Control>
-    </ShadcnFormField>
+    <WorkspaceSearchInput Id="@Id" Label="@Label" Disabled="@Disabled" Value="@query" ValueChanged="ChangeQueryAsync"
+                          Placeholder="@Text["Search"]" MaximumLength="128" />
+    <WorkspaceSelect TItem="TItem" Id="@(Id + "-results")" Label="@Text["Results", Label]"
+                     Value="@Value" ValueChanged="ChooseAsync" Items="@Options" Display="@Display"
+                     Placeholder="@Text["Choose"]" Disabled="@(Disabled || loading)" />
     <p role="status" aria-live="polite">@Status</p>
     @if (nextCursor is not null)
     {
-        <ShadcnButton ButtonType="ShadcnButtonType.Button" Disabled="@(Disabled || loading)" OnClick="@(_ => LoadAsync(true))">@Text["More"]</ShadcnButton>
+        <WorkspaceButton Disabled="@(Disabled || loading)" OnClick="@(() => LoadAsync(true))">@Text["More"]</WorkspaceButton>
     }
 </div>
 
@@ -32,9 +31,7 @@
     private string query = string.Empty;
     private string? nextCursor, version, scope, error;
     private bool loading, initialized, wasDisabled;
-    private IReadOnlyList<ShadcnSelectOption<TItem>> Options => items
-        .Concat(Value is null ? [] : new[] { Value }).Distinct()
-        .Select(item => new ShadcnSelectOption<TItem>(item, Display(item))).ToArray();
+    private IReadOnlyList<TItem> Options => items.Concat(Value is null ? [] : new[] { Value }).Distinct().ToArray();
     private string Status => error ?? (loading ? Text["Loading"] : query.Trim().Length < MinimumLength
         ? Text["Minimum", MinimumLength] : items.Count == 0 ? Text["Empty"] : Text["Count", items.Count]);
 

@@ -1,0 +1,37 @@
+@using System.Linq.Expressions
+
+<WorkspaceSelect TItem="int" Id="@Id" Label="@Label" Required="@Required" AllowEmpty="@(!Required)" Disabled="@Disabled"
+                 Placeholder="@Placeholder" Items="@ids" Display="@Display" Key="@(id => id.ToString(CultureInfo.InvariantCulture))"
+                 Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression" />
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Placeholder { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public IReadOnlyList<EmployeeAdministrationCountry> Countries { get; set; } = [];
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<int>>? ValueExpression { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool PreserveUnknown { get; set; }
+
+    private readonly Dictionary<int, string> names = [];
+    private int[] ids = [];
+
+    protected override void OnParametersSet()
+    {
+        names.Clear();
+        foreach (var country in Countries)
+        {
+            names.Add(country.Id, country.Name);
+        }
+        if (PreserveUnknown && Value > 0)
+        {
+            names.TryAdd(Value, $"{Label}: {Value}");
+        }
+        ids = names.Keys.ToArray();
+    }
+
+    private string Display(int id) => names[id];
+}

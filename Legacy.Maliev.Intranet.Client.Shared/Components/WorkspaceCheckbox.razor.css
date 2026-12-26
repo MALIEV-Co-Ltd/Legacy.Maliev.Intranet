@@ -1,0 +1,28 @@
+.workspace-checkbox {
+    display: inline-flex;
+    gap: .625rem;
+    align-items: center;
+    min-block-size: var(--workspace-target);
+    color: var(--workspace-ink);
+    font-size: .9375rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+input {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: var(--workspace-action);
+}
+
+input:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+.workspace-checkbox:has(:disabled) {
+    cursor: not-allowed;
+    color: var(--workspace-muted);
+}

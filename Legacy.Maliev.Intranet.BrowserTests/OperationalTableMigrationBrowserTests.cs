@@ -937,6 +937,16 @@ public sealed class OperationalTableMigrationBrowserTests(
         });
         var page = await context.NewPageAsync();
         var errors = CaptureErrors(page);
+        await page.RouteAsync("https://accounts.google.com/**", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/javascript",
+            Body = string.Empty,
+        }));
+        await page.RouteAsync("**/bff/suppliers/*-countries", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/json",
+            Body = JsonSerializer.Serialize(new[] { new { id = 66, name = "Thailand" } }),
+        }));
         await page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()
         {
             Status = 200,
@@ -982,7 +992,11 @@ public sealed class OperationalTableMigrationBrowserTests(
         Assert.Equal("url", await page.Locator("#supplier-website").GetAttributeAsync("type"));
         Assert.Equal("email", await page.Locator("#supplier-email").GetAttributeAsync("type"));
         Assert.Equal("tel", await page.Locator("#supplier-mobile").GetAttributeAsync("type"));
-        Assert.Equal("number", await page.Locator("#supplier-country-id").GetAttributeAsync("type"));
+        var country = page.GetByRole(AriaRole.Combobox, new() { Name = "Country", Exact = true });
+        await Assertions.Expect(country).ToBeEnabledAsync();
+        await country.SelectOptionAsync("66");
+        await Assertions.Expect(country).ToHaveValueAsync("66");
+        Assert.Equal("Thailand", await country.Locator("option:checked").InnerTextAsync());
         Assert.Equal(
             await page.EvaluateAsync<int>("() => document.documentElement.clientWidth"),
             await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth"));
@@ -990,6 +1004,7 @@ public sealed class OperationalTableMigrationBrowserTests(
         await page.GotoAsync(new Uri(server.BaseUri, "Suppliers/View?id=42").AbsoluteUri);
         await page.Locator("#supplier-edit-name").WaitForAsync();
         Assert.Equal("Thai Precision Supplier", await page.Locator("#supplier-edit-name").InputValueAsync());
+        await Assertions.Expect(page.Locator("#supplier-edit-country-id")).ToHaveValueAsync("66");
         var deleteTrigger = page.Locator("[data-slot='alert-dialog-trigger']");
         await deleteTrigger.ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog);

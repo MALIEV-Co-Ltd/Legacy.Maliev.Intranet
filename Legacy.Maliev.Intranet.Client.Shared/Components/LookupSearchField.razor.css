@@ -1,0 +1,20 @@
+.lookup-search-field {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+    align-items: end;
+    gap: .625rem 1rem;
+    margin-block: .75rem;
+    min-inline-size: 0;
+}
+
+p {
+    grid-column: 1 / -1;
+    font-size: .875rem;
+    color: var(--workspace-muted);
+    margin: 0;
+}
+
+.lookup-search-field ::deep button {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
