@@ -637,17 +637,28 @@ jobs:
           dotnet-version: ''
           solution: Legacy.Maliev.Intranet.slnx
           use-local-maliev-dependencies: 'true'
+      - name: Verify CustomerRevision package inputs and assemble the isolated test host
+        shell: bash
+        run: |
+          export GITHUB_ACTIONS=false
+          source acceptance/JoinedProducerCompatibility/restore.sh CustomerRevision
+          dotnet build acceptance/CustomerRevision/CustomerRevision.AcceptanceTests.csproj \
+            --configuration Release --no-restore --warnaserror --nologo "${join_properties[@]}"
+          python3 -B acceptance/JoinedProducerCompatibility/verify.py verify CustomerRevision
+      - name: Retain CustomerRevision package and binary identities
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: CustomerRevision-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/CustomerRevision.packages.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Validate joined customer revision contract
         shell: bash
         run: |
           export GITHUB_ACTIONS=false
-          dotnet build acceptance/CustomerRevision/CustomerRevision.AcceptanceTests.csproj \
-            --configuration Release \
-            -p:UseLocalMalievDependencies=true \
-            --nologo
           dotnet test acceptance/CustomerRevision/CustomerRevision.AcceptanceTests.csproj \
             --configuration Release \
-            --no-build \
+            --no-build --no-restore \
             -p:UseLocalMalievDependencies=true \
             --nologo
       - name: Collect and gate Intranet coverage

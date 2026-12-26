@@ -74,10 +74,21 @@ jobs:
           test "$(git -C .dependencies/Legacy.Maliev.CustomerService rev-parse HEAD)" = f80f574354c40e9b67fa26c94a3fead352ad22dd
           test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
           test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
-      - name: Build joined project before tests
+      - name: Verify CustomerAdministrationProducerJoin package inputs and assemble the isolated test host
+        shell: bash
         run: |
           export GITHUB_ACTIONS=false
-          dotnet build acceptance/CustomerAdministrationProducerJoin/CustomerAdministrationProducerJoin.AcceptanceTests.csproj --configuration Release --warnaserror -p:UseLocalMalievDependencies=true --nologo
+          source acceptance/JoinedProducerCompatibility/restore.sh CustomerAdministrationProducerJoin
+          dotnet build acceptance/CustomerAdministrationProducerJoin/CustomerAdministrationProducerJoin.AcceptanceTests.csproj \
+            --configuration Release --no-restore --warnaserror --nologo "${join_properties[@]}"
+          python3 -B acceptance/JoinedProducerCompatibility/verify.py verify CustomerAdministrationProducerJoin
+      - name: Retain CustomerAdministrationProducerJoin package and binary identities
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: CustomerAdministrationProducerJoin-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/CustomerAdministrationProducerJoin.packages.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Execute real issuer and writers with independent readbacks
         run: |
           export GITHUB_ACTIONS=false

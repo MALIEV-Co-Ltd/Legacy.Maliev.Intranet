@@ -72,11 +72,21 @@ jobs:
       - name: Verify qualified SDK and shared runtime identity
         shell: bash
         run: bash scripts/verify-intranet-sdk.sh
-      - name: Build joined acceptance before execution
+      - name: Verify QuotationRequestFinderPersistence package inputs and assemble the isolated test host
         shell: bash
         run: |
           export GITHUB_ACTIONS=false
-          dotnet build acceptance/QuotationRequestFinderPersistence/QuotationRequestFinderPersistence.AcceptanceTests.csproj --configuration Release --warnaserror -p:UseLocalMalievDependencies=true --nologo
+          source acceptance/JoinedProducerCompatibility/restore.sh QuotationRequestFinderPersistence
+          dotnet build acceptance/QuotationRequestFinderPersistence/QuotationRequestFinderPersistence.AcceptanceTests.csproj \
+            --configuration Release --no-restore --warnaserror --nologo "${join_properties[@]}"
+          python3 -B acceptance/JoinedProducerCompatibility/verify.py verify QuotationRequestFinderPersistence
+      - name: Retain QuotationRequestFinderPersistence package and binary identities
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: QuotationRequestFinderPersistence-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/QuotationRequestFinderPersistence.packages.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Execute fourteen joined persistence and refusal cases
         id: finder_execution
         timeout-minutes: 15

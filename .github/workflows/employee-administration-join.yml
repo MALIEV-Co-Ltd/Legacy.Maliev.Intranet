@@ -75,10 +75,21 @@ jobs:
           test "$(git -C .dependencies/Legacy.Maliev.EmployeeService rev-parse HEAD)" = 8a8a619b021e9dc71607fa279aa12257844b6359
           test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
           test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
-      - name: Build joined project before tests
+      - name: Verify EmployeeAdministration package inputs and assemble the isolated test host
+        shell: bash
         run: |
           export GITHUB_ACTIONS=false
-          dotnet build acceptance/EmployeeAdministration/EmployeeAdministration.AcceptanceTests.csproj --configuration Release --warnaserror -p:UseLocalMalievDependencies=true --nologo
+          source acceptance/JoinedProducerCompatibility/restore.sh EmployeeAdministration
+          dotnet build acceptance/EmployeeAdministration/EmployeeAdministration.AcceptanceTests.csproj \
+            --configuration Release --no-restore --warnaserror --nologo "${join_properties[@]}"
+          python3 -B acceptance/JoinedProducerCompatibility/verify.py verify EmployeeAdministration
+      - name: Retain EmployeeAdministration package and binary identities
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: EmployeeAdministration-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/EmployeeAdministration.packages.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Verify sanitized proof parser controls
         run: python3 -B -m unittest discover -s acceptance/EmployeeAdministration -p test_verify_join.py
       - name: Execute real issuer and writers with independent readbacks
