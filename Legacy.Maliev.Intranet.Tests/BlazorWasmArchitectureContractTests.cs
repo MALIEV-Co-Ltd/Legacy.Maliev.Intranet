@@ -114,7 +114,10 @@ public sealed class BlazorWasmArchitectureContractTests
         Assert.Contains("<AccessDenied />", app, StringComparison.Ordinal);
         Assert.Contains("<LoginRedirect />", app, StringComparison.Ordinal);
         Assert.Contains("<NotFound />", app, StringComparison.Ordinal);
-        Assert.Contains("role=\"alert\"", notFound, StringComparison.Ordinal);
+        var recovery = File.ReadAllText(Path.Combine(root, "Legacy.Maliev.Intranet.Client.Shared", "Components", "WorkspaceRecovery.razor"));
+        Assert.Contains("<WorkspaceRecovery ", notFound, StringComparison.Ordinal);
+        Assert.Contains("role=\"alert\"", recovery, StringComparison.Ordinal);
+        Assert.Contains("<h1 ", recovery, StringComparison.Ordinal);
         Assert.Contains("@attribute [AllowAnonymous]", notFound, StringComparison.Ordinal);
     }
 

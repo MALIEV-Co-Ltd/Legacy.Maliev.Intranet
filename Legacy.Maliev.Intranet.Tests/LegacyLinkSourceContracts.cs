@@ -15,8 +15,10 @@ internal static class LegacyLinkSourceContracts
 
         ShadcnButton("Legacy.Maliev.Intranet.Client.Features.Orders/Components/Shared/PrimaryButton.razor", "Href=\"@Href\"", "Class=\"@CssClass\"", "Variant=\"ShadcnButtonVariant.Default\""),
         ShadcnButton("Legacy.Maliev.Intranet.Client.Features.Orders/Components/Shared/SecondaryButton.razor", "Href=\"@Href\"", "Class=\"@CssClass\"", "download=\"@Download\"", "Variant=\"ShadcnButtonVariant.Outline\""),
-        ShadcnButton("Legacy.Maliev.Intranet.Client/Pages/AccessDenied.razor", "Href=\"/Login\"", "@Text[\"ReturnToSignIn\"]"),
-        ShadcnButton("Legacy.Maliev.Intranet.Client/Pages/NotFound.razor", "Href=\"/Dashboard\"", "@Text[\"Dashboard\"]"),
+        Raw("Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceActionLink.razor", "href=\"@Href\"", "class=\"workspace-action-link\"", "@ChildContent"),
+        WorkspaceActionLink("Legacy.Maliev.Intranet.Client/Pages/Error.razor", "Href=\"/Dashboard\"", "@Text[\"Dashboard\"]"),
+        WorkspaceActionLink("Legacy.Maliev.Intranet.Client/Pages/AccessDenied.razor", "Href=\"/Login\"", "@Text[\"ReturnToSignIn\"]"),
+        WorkspaceActionLink("Legacy.Maliev.Intranet.Client/Pages/NotFound.razor", "Href=\"/Dashboard\"", "@Text[\"Dashboard\"]"),
         ShadcnButton("Legacy.Maliev.Intranet.Client.Features.Customers/Pages/Customers.razor", "Href=\"/Customers/Create\"", "@Text[\"CreateCustomer\"]"),
         ShadcnButton("Legacy.Maliev.Intranet.Client.Features.Employees/Pages/Employees.razor", "Href=\"/Employees/Create\"", "@Text[\"CreateEmployee\"]"),
         ShadcnButton("Legacy.Maliev.Intranet.Client.Features.Catalog/Pages/Materials.razor", "Href=\"/Materials/Create\"", "@Text[\"CreateMaterial\"]"),
@@ -57,6 +59,7 @@ internal static class LegacyLinkSourceContracts
                 violations.Add($"{document.RelativePath}: builder-created MudLink");
             }
 
+            AuditElements(document, "WorkspaceActionLink", "WorkspaceActionLink", requireHref: false, ownerCounts, violations);
             AuditElements(document, "MudButton", "MudButton", requireHref: true, ownerCounts, violations);
             AuditElements(document, "ShadcnButton", "ShadcnButton", requireHref: true, ownerCounts, violations);
             AuditElements(document, "ShadcnHoverCardTrigger", "ShadcnHoverCardTrigger", requireHref: true, ownerCounts, violations);
@@ -187,7 +190,7 @@ internal static class LegacyLinkSourceContracts
             .Select(match => match.Value)
             .ToArray();
 
-    private static readonly string[] LinkOwnerTags = ["LegacyLink", "MudButton", "ShadcnButton", "ShadcnHoverCardTrigger", "ShadcnSidebarMenuButton", "ShadcnSidebarMenuSubButton", "PrimaryButton", "SecondaryButton", "a"];
+    private static readonly string[] LinkOwnerTags = ["LegacyLink", "WorkspaceActionLink", "MudButton", "ShadcnButton", "ShadcnHoverCardTrigger", "ShadcnSidebarMenuButton", "ShadcnSidebarMenuSubButton", "PrimaryButton", "SecondaryButton", "a"];
 
     private static void AuditElements(
         SourceDocument document,
@@ -286,6 +289,9 @@ internal static class LegacyLinkSourceContracts
 
     private static SpecializedOwner Button(string path, params string[] fragments) =>
         new(path, "MudButton", fragments, 1);
+
+    private static SpecializedOwner WorkspaceActionLink(string path, params string[] fragments) =>
+        new(path, "WorkspaceActionLink", fragments, 1);
 
     private static SpecializedOwner ShadcnButton(string path, params string[] fragments) =>
         new(path, "ShadcnButton", fragments, 1);

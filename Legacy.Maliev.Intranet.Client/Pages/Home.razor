@@ -2,6 +2,7 @@
 @page "/Index"
 @attribute [AllowAnonymous]
 @layout Layout.EmptyLayout
+@using Legacy.Maliev.Intranet.Client.Shared.Components
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Home> Text
 @inject EmployeeSessionClient SessionClient
 @inject NavigationManager Navigation
@@ -10,9 +11,7 @@
 
 @if (_checkingSession)
 {
-    <div class="legacy-content-container py-8" aria-busy="true">
-        <ShadcnProgress Label="@Text["CheckingSession"]" />
-    </div>
+    <WorkspacePending Label="@Text["CheckingSession"]" />
 }
 else
 {

@@ -1,10 +1,8 @@
+@using Legacy.Maliev.Intranet.Client.Shared.Components
 @inject NavigationManager Navigation
 @inject IStringLocalizer<LoginRedirect> Text
 
-<div class="pa-6 d-flex flex-column align-center gap-2" role="status">
-    <ShadcnSpinner Label="@Text["Redirecting"]" Size="1.5rem" />
-    <ShadcnTypography Variant="ShadcnTypographyVariant.Muted">@Text["Redirecting"]</ShadcnTypography>
-</div>
+<WorkspacePending Label="@Text["Redirecting"]" />
 
 @code {
     protected override void OnAfterRender(bool firstRender)
