@@ -22,7 +22,7 @@ LOCKS = (
     "build/nuget-locks/Legacy.Maliev.CompatibilityContracts/packages.lock.json",
 )
 DEPENDENCY_REFS = (
-    "173d63218d9142b34075bca87f5c6d933bcbdfb6",
+    "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0",
     "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
 )
 FORBIDDEN = tuple(
