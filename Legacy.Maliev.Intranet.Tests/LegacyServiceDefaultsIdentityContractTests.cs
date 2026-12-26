@@ -5,7 +5,7 @@ namespace Legacy.Maliev.Intranet.Tests;
 public sealed class LegacyServiceDefaultsIdentityContractTests
 {
     private const string DotNetPatchVersion = "11.0.0";
-    private const string NativeLoggingReplacementCommit = "02377791d346e25216c114522b3bfdb6f0f19a16";
+    private const string NativeLoggingReplacementCommit = "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0";
 
     [Theory]
     [InlineData("Microsoft.AspNetCore.Components.Authorization", "11.0.0")]

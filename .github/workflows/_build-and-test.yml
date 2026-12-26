@@ -22,47 +22,28 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Select .NET 10 SDK for all validation steps
+      - name: Select .NET 11 SDK for all validation steps
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/maliev-intranet-dotnet-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
           DOTNET_MULTILEVEL_LOOKUP: '0'
         with:
-          dotnet-version: 10.0.402
+          dotnet-version: 11.0.100
       - name: Verify qualified SDK and shared runtime identity
         shell: bash
-        run: |
-          test ! -e global.json
-          expected_root="${RUNNER_TEMP}/maliev-intranet-dotnet-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_JOB}"
-          test "$DOTNET_ROOT" = "$expected_root"
-          test "$(realpath "$DOTNET_ROOT")" = "$expected_root"
-          test -d "$DOTNET_ROOT/shared/Microsoft.NETCore.App/10.0.13"
-          test -d "$DOTNET_ROOT/shared/Microsoft.AspNetCore.App/10.0.13"
-          runtime_parent="$DOTNET_ROOT/shared/Microsoft.NETCore.App"
-          test "$(realpath "$runtime_parent")" = "$runtime_parent"
-          # setup-dotnet installs latest LTS alongside the requested SDK; remove extras only from this verified private root.
-          for unqualified_runtime in "$runtime_parent/"*; do
-            test ! -L "$unqualified_runtime"
-            test -d "$unqualified_runtime"
-            runtime_version="${unqualified_runtime##*/}"
-            [[ "$runtime_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            if test "$runtime_version" != '10.0.13'; then rm -rf -- "$unqualified_runtime"; fi
-          done
-          test "$(dotnet --version)" = '10.0.402'
-          dotnet --list-runtimes
-          test "$(dotnet --list-runtimes | awk '{ print $2 }' | sort -u)" = '10.0.13'
+        run: bash scripts/verify-intranet-sdk.sh
       - name: Check out Legacy.Maliev.ServiceDefaults
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
-          ref: 02377791d346e25216c114522b3bfdb6f0f19a16
+          ref: abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
           path: .dependencies/Legacy.Maliev.ServiceDefaults
           persist-credentials: false
       - name: Check out Legacy.Maliev.CompatibilityContracts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
-          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
           path: .dependencies/Legacy.Maliev.CompatibilityContracts
           persist-credentials: false
       - name: Check out exact CustomerService revision contract
@@ -83,8 +64,8 @@ jobs:
         shell: bash
         run: |
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
-          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = 02377791d346e25216c114522b3bfdb6f0f19a16
-          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
           test "$(git -C .dependencies/Legacy.Maliev.CustomerService rev-parse HEAD)" = cebf45e8e1eeb600d760a565f8b0970c7f434148
           test "$(git -C .dependencies/Legacy.Maliev.AuthService rev-parse HEAD)" = f7079f133b1e607b8909636a5114ebccc73b27bc
       - name: Verify Docker integration-test runtime
@@ -96,6 +77,7 @@ jobs:
           printf 'PLAYWRIGHT_BROWSERS_PATH=%s/intranet-playwright\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
           python3 -B -c "from pathlib import Path; files=[Path('scripts/verify-playwright-cache.py'),Path('scripts/test_verify_playwright_cache.py')]; [compile(p.read_text(),str(p),'exec') for p in files]"
           python3 -B -m unittest discover -s scripts -p 'test_verify_playwright_cache.py'
+          python3 -B -m unittest discover -s scripts -p 'test_verify_intranet_sdk.py'
       - name: Restore BrowserTests packages
         timeout-minutes: 6
         shell: bash
@@ -115,7 +97,7 @@ jobs:
         shell: bash
         run: |
           python3 -B scripts/verify-playwright-cache.py \
-            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net10.0/.playwright/package \
+            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net11.0/.playwright/package \
             --project Legacy.Maliev.Intranet.BrowserTests/Legacy.Maliev.Intranet.BrowserTests.csproj \
             --github-output "$GITHUB_OUTPUT"
       - name: Restore exact-version Playwright browser cache
@@ -133,14 +115,14 @@ jobs:
           python3 -c 'from pathlib import Path; s=Path("/etc/apt/sources.list.d/ubuntu.sources").read_text(); assert "mirror+file:/etc/apt/apt-mirrors.txt" in s and "Signed-By:" in s, "Unexpected hosted Ubuntu source policy"'
           printf '%s\n' 'https://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt > /dev/null
           timeout --signal=TERM --kill-after=20s 5m pwsh -NoProfile \
-            -File Legacy.Maliev.Intranet.BrowserTests/bin/Release/net10.0/playwright.ps1 install-deps chromium
+            -File Legacy.Maliev.Intranet.BrowserTests/bin/Release/net11.0/playwright.ps1 install-deps chromium
       - name: Verify cached browser executables and versions
         id: playwright_cache
         timeout-minutes: 2
         shell: bash
         run: |
           python3 -B scripts/verify-playwright-cache.py \
-            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net10.0/.playwright/package \
+            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net11.0/.playwright/package \
             --project Legacy.Maliev.Intranet.BrowserTests/Legacy.Maliev.Intranet.BrowserTests.csproj \
             --cache "$PLAYWRIGHT_BROWSERS_PATH" --cache-parent "$RUNNER_TEMP" \
             --discard-invalid --github-output "$GITHUB_OUTPUT"
@@ -150,13 +132,13 @@ jobs:
         shell: bash
         run: |
           timeout --signal=TERM --kill-after=20s 5m pwsh -NoProfile \
-            -File Legacy.Maliev.Intranet.BrowserTests/bin/Release/net10.0/playwright.ps1 install chromium
+            -File Legacy.Maliev.Intranet.BrowserTests/bin/Release/net11.0/playwright.ps1 install chromium
       - name: Require valid browser executables before browser regressions
         timeout-minutes: 2
         shell: bash
         run: |
           python3 -B scripts/verify-playwright-cache.py \
-            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net10.0/.playwright/package \
+            --package Legacy.Maliev.Intranet.BrowserTests/bin/Release/net11.0/.playwright/package \
             --project Legacy.Maliev.Intranet.BrowserTests/Legacy.Maliev.Intranet.BrowserTests.csproj \
             --cache "$PLAYWRIGHT_BROWSERS_PATH" --require
       - name: Publish isolated Documents WASM fixture for focused and full browser validation
@@ -406,7 +388,7 @@ jobs:
           def identity(value):
               require(isinstance(value, str) and str(uuid.UUID(value)) == value.lower(), "Invalid Company identity")
               return value.lower()
-          expected_assembly = pathlib.Path("Legacy.Maliev.Intranet.Tests/bin/Release/net10.0/Legacy.Maliev.Intranet.Tests.dll").resolve()
+          expected_assembly = pathlib.Path("Legacy.Maliev.Intranet.Tests/bin/Release/net11.0/Legacy.Maliev.Intranet.Tests.dll").resolve()
           def assembly(value, storage=False):
               if not isinstance(value, str) or not pathlib.Path(value).is_absolute():
                   return False

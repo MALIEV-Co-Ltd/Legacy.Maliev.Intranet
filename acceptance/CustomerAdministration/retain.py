@@ -50,17 +50,18 @@ EXPECTED = {
         "Save_PartialUnknownStaleOrMalformedReceiptNeverResends": 10,
         "Load_InvalidBoundProjectionNeverEnablesSave": 5,
         "Save_EmailOutsideProducerPolicyRejectsBeforeSessionOrPut": 3,
-        "Save_QueryChangeCancelsHeldPutAndIgnoresLateSuccessUntilExplicitReload": 1,
-        "Save_DisposeCancelsHeldPutWithoutLateReadbackOrReplay": 1,
+        "Save_UnknownOutcomeRemainsLockedAcrossReadAndLateCommit": 1,
+        "Save_QueryChangeObservesHeldPutAndIgnoresLateSuccessUntilExplicitReload": 1,
+        "Save_DisposeObservesHeldPutWithoutLateReadbackOrReplay": 1,
         "Load_QueryChangeCancelsHeldReadAndLateOldDocumentCannotReplaceNewCustomer": 1,
         "Load_DisposeCancelsHeldReadWithoutSessionOrWrite": 1,
     },
 }
 METHODS = {PREFIX + cls + "." + name: count for cls, methods in EXPECTED.items() for name, count in methods.items()}
-TOTAL = 111
+TOTAL = 112
 DEPENDENCIES = {
-    "Legacy.Maliev.ServiceDefaults": "02377791d346e25216c114522b3bfdb6f0f19a16",
-    "Legacy.Maliev.CompatibilityContracts": "78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7",
+    "Legacy.Maliev.ServiceDefaults": "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0",
+    "Legacy.Maliev.CompatibilityContracts": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
 }
 COUNTERS = dict.fromkeys(("total", "executed", "passed"), TOTAL)
 COUNTERS.update(dict.fromkeys(("failed", "error", "timeout", "aborted", "inconclusive",
@@ -229,7 +230,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "proof.json").write_text(json.dumps(proof, indent=2) + "\n", encoding="utf-8")
     (args.output / "coverage.cobertura.xml").write_bytes(raw_data)
-    print("Verified 111 focused consumer executions; full native acceptance remains separate")
+    print(f"Verified {TOTAL} focused consumer executions; full native acceptance remains separate")
 
 
 if __name__ == "__main__":

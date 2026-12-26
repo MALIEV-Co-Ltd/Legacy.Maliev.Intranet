@@ -29,14 +29,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.ServiceDefaults
-          ref: 02377791d346e25216c114522b3bfdb6f0f19a16
+          ref: abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
           path: .dependencies/Legacy.Maliev.ServiceDefaults
           persist-credentials: false
       - name: Check out exact CompatibilityContracts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: MALIEV-Co-Ltd/Legacy.Maliev.CompatibilityContracts
-          ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613
           path: .dependencies/Legacy.Maliev.CompatibilityContracts
           persist-credentials: false
       - name: Check out exact Auth issuer
@@ -60,29 +60,10 @@ jobs:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/maliev-intranet-dotnet-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
           DOTNET_MULTILEVEL_LOOKUP: '0'
         with:
-          dotnet-version: 10.0.402
+          dotnet-version: 11.0.100
       - name: Verify qualified SDK and shared runtime identity
         shell: bash
-        run: |
-          test ! -e global.json
-          expected_root="${RUNNER_TEMP}/maliev-intranet-dotnet-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${GITHUB_JOB}"
-          test "$DOTNET_ROOT" = "$expected_root"
-          test "$(realpath "$DOTNET_ROOT")" = "$expected_root"
-          test -d "$DOTNET_ROOT/shared/Microsoft.NETCore.App/10.0.13"
-          test -d "$DOTNET_ROOT/shared/Microsoft.AspNetCore.App/10.0.13"
-          runtime_parent="$DOTNET_ROOT/shared/Microsoft.NETCore.App"
-          test "$(realpath "$runtime_parent")" = "$runtime_parent"
-          # setup-dotnet installs latest LTS alongside the requested SDK; remove extras only from this verified private root.
-          for unqualified_runtime in "$runtime_parent/"*; do
-            test ! -L "$unqualified_runtime"
-            test -d "$unqualified_runtime"
-            runtime_version="${unqualified_runtime##*/}"
-            [[ "$runtime_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            if test "$runtime_version" != '10.0.13'; then rm -rf -- "$unqualified_runtime"; fi
-          done
-          test "$(dotnet --version)" = '10.0.402'
-          dotnet --list-runtimes
-          test "$(dotnet --list-runtimes | awk '{ print $2 }' | sort -u)" = '10.0.13'
+        run: bash scripts/verify-intranet-sdk.sh
       - name: Verify owned hosted integration runtime
         run: |
           test "$RUNNER_ENVIRONMENT" = github-hosted
@@ -92,8 +73,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git -C .dependencies/Legacy.Maliev.AuthService rev-parse HEAD)" = f7079f133b1e607b8909636a5114ebccc73b27bc
           test "$(git -C .dependencies/Legacy.Maliev.EmployeeService rev-parse HEAD)" = 8a8a619b021e9dc71607fa279aa12257844b6359
-          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = 02377791d346e25216c114522b3bfdb6f0f19a16
-          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7
+          test "$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)" = abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0
+          test "$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)" = fe17b8cea8ace3eef5434f8b29c9038f5c975613
       - name: Build joined project before tests
         run: |
           export GITHUB_ACTIONS=false
