@@ -1,0 +1,232 @@
+{
+  "scope": "Trimmed .NET 11 Blazor client. Synthetic Materials reads with real controls in Chromium. No production or joined data.",
+  "head": "301d6813315b0089ddce6c07a4e3248e379fbab3",
+  "tree": "175f84be42508b463bcaceace4c80fe62b35a111",
+  "archiveManifest": "cd1396e990abd3028021d93f35698d5c974306b16a692330e886f19e63f6cc3f",
+  "locks": "347aff633db3a80fc264103b864dea190ce702821ee681cb80ca2aa4e00e94d2",
+  "nativeBaseline": {
+    "sha256": "ff7111587bd12db563f84a63d7b4dca7c8b6d8c148a65619a3a9a861c4060556",
+    "passed": 7,
+    "failed": 1,
+    "skipped": 0
+  },
+  "native": {
+    "sha256": "b2d51161cdacca16a7fd29fbf718d355c94a56244d265aafd20ece9f6646b2e5",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "contracts": {
+    "sha256": "69bf657a2b1df26578907f44008ab465885a7548c3afcffb42ac7ed70dc655fa",
+    "passed": 184,
+    "failed": 0,
+    "skipped": 0
+  },
+  "screens": [
+    {
+      "path": "material/material-390-default.jpg",
+      "bytes": 37695,
+      "sha256": "60637c31225aff41dab211396a1010421d5d452ebac72dad60fa441f97b5c8b6",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-390-toggle.jpg",
+      "bytes": 40801,
+      "sha256": "9917b76cbde098fd5fd1bfd77a3a847452bb076f38dc50940bc30fc1371f58da",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 390,
+      "height": 844,
+      "theme": "light",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-390-focus.jpg",
+      "bytes": 38564,
+      "sha256": "438bf0b50b811918811ffe42463da0858c78606967aab94155d389b3cf2e7940",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-390-expanded.jpg",
+      "bytes": 29636,
+      "sha256": "f669bc45767f0d53260e52c6ee56388471319e1b67971bf376c739e2fd385254",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 390,
+      "height": 844,
+      "theme": "dark",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-1280-default.jpg",
+      "bytes": 120007,
+      "sha256": "424bdecfada336db3b23a36488e468affe839628e60f38ee45de5fdff81b6395",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "en-TH",
+      "width": 1280,
+      "height": 880,
+      "theme": "dark",
+      "canCreate": true,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-1280-toggle.jpg",
+      "bytes": 127275,
+      "sha256": "c13c2c94424f82bfde00d352cc06d45f38fb3c3b56f26c016707a47e210f0fee",
+      "report": "a556dd65fdb027b03355f4532c0b2f7c8575db8c8b46dd5e3a515f83b5e2ed56",
+      "network": "9e3b11c4c74a350c7b6ddf4286f45c9784cc19507e27ecbcb262eb4c092452d0",
+      "version": "149.0.7827.55",
+      "locale": "en-TH",
+      "width": 1280,
+      "height": 880,
+      "theme": "light",
+      "canCreate": true,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-320-default.jpg",
+      "bytes": 33205,
+      "sha256": "2f9937753578e709e970c2885da8e1934429508317853377675a5684ccd25186",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 320,
+      "height": 800,
+      "theme": "dark",
+      "canCreate": true,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-320-toggle.jpg",
+      "bytes": 35789,
+      "sha256": "988b4ca072b96f181f24b0a8ea4e7dde1d8f9bf51f789ce96f411da2c74a913d",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 320,
+      "height": 800,
+      "theme": "light",
+      "canCreate": true,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-768-default.jpg",
+      "bytes": 90170,
+      "sha256": "ad50f3dd040e59f7a13921d9e8e933ef4adceeb41c29e8628e943b1935e551c4",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "en-TH",
+      "width": 768,
+      "height": 1024,
+      "theme": "dark",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-768-toggle.jpg",
+      "bytes": 96586,
+      "sha256": "df109ee9aa8443df6a5cc84e29b105c33a271d7b15ec136a727225866cf01fc0",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "en-TH",
+      "width": 768,
+      "height": 1024,
+      "theme": "light",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-1024-default.jpg",
+      "bytes": 75742,
+      "sha256": "6525d8e8782a8cefb43f208eb853b7a828e9d5906931dcbbddecf0b2bbad14e0",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 1024,
+      "height": 768,
+      "theme": "light",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    },
+    {
+      "path": "material/material-1024-toggle.jpg",
+      "bytes": 72091,
+      "sha256": "3d5279ba12cd4d962331f0702c4e9a1c4fc1520a2aa560067c1d4c3041f5c26b",
+      "report": "81a424ed2a0d8cdf988251ccc8a716441de17fa793ceab0c1520f02759d730c1",
+      "network": "71c62cf5d518e963f12a1c7399f945431ba7a24f05cc4abaa73a87f9b846f00e",
+      "version": "149.0.7827.55",
+      "locale": "th-TH",
+      "width": 1024,
+      "height": 768,
+      "theme": "dark",
+      "canCreate": false,
+      "darkTextContrast": [
+        16.29,
+        8.37
+      ]
+    }
+  ],
+  "controls": "af7f4d798e8ac2a3d4fdefef6f45f6d19b6b1406e016195987341273463fd77a"
+}
