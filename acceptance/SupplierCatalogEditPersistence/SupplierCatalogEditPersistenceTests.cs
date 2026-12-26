@@ -80,7 +80,7 @@ public sealed class SupplierCatalogEditPersistenceTests
                 ["ConnectionStrings:SupplierDbContext"] = postgres.GetConnectionString(),
                 ["ConnectionStrings:PurchaseOrderDbContext"] = postgres.GetConnectionString(),
                 ["ConnectionStrings:CatalogDbContext"] = postgres.GetConnectionString(),
-                ["ConnectionStrings:CountryDbContext"] = postgres.GetConnectionString(),
+                ["ConnectionStrings:CountryDbContext"] = await backends.CreateCountryReferenceAsync(timeout.Token),
                 ["ConnectionStrings:CurrencyDbContext"] = postgres.GetConnectionString(),
                 ["Services:Auth"] = "https://127.0.0.1/", // Procurement composition stays fail closed; these non-live routes use exact signed claims.
                 ["Services:IAM"] = "https://127.0.0.1/",
@@ -99,6 +99,7 @@ public sealed class SupplierCatalogEditPersistenceTests
             owner.Register("catalog-http", _ => { catalogClient?.Dispose(); return Task.CompletedTask; });
             await owner.StartAsync(catalogLease, token => Task.Run(() => catalogClient = catalog.CreateClient(), token));
             catalogClient.Timeout = TimeSpan.FromSeconds(20);
+            await SupplierBackends.VerifyCountryReferenceAsync(catalogClient, timeout.Token);
             var procurement = owner.Acquire("procurement-factory", () => new RuntimeFactory<ProcurementApi::Program>(owner, settings, "Production"), (value, _) => value.DisposeAsync().AsTask(), phase: 3);
             var procurementLease = owner.Register("procurement-startup", _ => Task.CompletedTask);
             procurement.UseKestrel(0);
