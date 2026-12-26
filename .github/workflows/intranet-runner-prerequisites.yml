@@ -9,7 +9,7 @@ permissions: {}
 jobs:
   runner-prerequisites:
     if: github.repository == 'MALIEV-Co-Ltd/Legacy.Maliev.Intranet'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
       - name: Verify stock prerequisites without installing packages or starting an engine
@@ -25,7 +25,7 @@ jobs:
           cd "$tmp"
           printf 'source=%s runner=%s\n' "$GITHUB_SHA" "$ImageVersion"
           dpkg-query --show docker-ce docker-ce-cli uidmap slirp4netns
-          test "$(dpkg-query --show --showformat='${Version}' docker-ce)" = '5:28.0.4-1~ubuntu.24.04~noble'
+          test "$(dpkg-query --show --showformat='${Version}' docker-ce)" = '5:28.0.4-1~ubuntu.22.04~jammy'
           for name in docker dockerd newuidmap newgidmap slirp4netns; do
             test -x "/usr/bin/$name"
           done
@@ -34,15 +34,15 @@ jobs:
               '($1 == user || $1 == uid) && $3 >= 65536 { ok=1 } END { exit !ok }' "/etc/$name"
             echo "$name range sufficient"
           done
-          # SHA-256 and size from Docker's signed Ubuntu Noble amd64 package index.
+          # SHA-256 and size from Docker's signed Ubuntu Jammy amd64 package index.
           curl -q --fail --silent --show-error --proto '=https' --max-time 60 --retry 2 \
-            'https://download.docker.com/linux/ubuntu/dists/noble/pool/stable/amd64/docker-ce-rootless-extras_28.0.4-1~ubuntu.24.04~noble_amd64.deb' -o extras.deb
-          test "$(stat -c %s extras.deb)" = 6092294
-          echo '2abb177d60561ac77b50a42b60500ab194b70f40f4b225d837c1fdccaaab7a28  extras.deb' | sha256sum --check
+            'https://download.docker.com/linux/ubuntu/dists/jammy/pool/stable/amd64/docker-ce-rootless-extras_28.0.4-1~ubuntu.22.04~jammy_amd64.deb' -o extras.deb
+          test "$(stat -c %s extras.deb)" = 6091998
+          echo '58851cc39274c8528b898c80789a93b230343e87994d4acfe02feee42d4b2252  extras.deb' | sha256sum --check
           dpkg-deb --fsys-tarfile extras.deb | tar -xf - --no-same-owner --no-same-permissions \
             ./usr/bin/dockerd-rootless.sh ./usr/bin/rootlesskit
           echo '5a4fcf228be8e5d2fd6c0676c858372a2afb95144675d02f215301272c344f65  usr/bin/dockerd-rootless.sh' | sha256sum --check
-          echo '3fa061ae2f492af6d49f9b4f2b0e610b5e22f8771fe77a369271b87cfa473f41  usr/bin/rootlesskit' | sha256sum --check
+          echo 'f967cf8587454a60f0a6fcfbf48b935dbfcf31baefc0ab60c41792d54d92a91e  usr/bin/rootlesskit' | sha256sum --check
           mkdir home run
           env -i PATH=/usr/bin:/bin HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp/run" \
             ./usr/bin/rootlesskit --net=none --state-dir="$tmp/state" /bin/true
