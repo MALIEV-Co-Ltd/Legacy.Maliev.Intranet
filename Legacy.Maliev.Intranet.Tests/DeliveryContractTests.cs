@@ -113,8 +113,19 @@ public sealed class DeliveryContractTests
         Assert.True(File.Exists(Path.Combine(root, "build", "nuget-locks", "Legacy.Maliev.CompatibilityContracts", "packages.lock.json")));
 
         var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "_build-and-test.yml"));
-        Assert.Contains("docker build --file Legacy.Maliev.Intranet/Dockerfile --target build", workflow, StringComparison.Ordinal);
-        Assert.Contains("docker build --file Legacy.Maliev.Intranet.Bff/Dockerfile --target build", workflow, StringComparison.Ordinal);
+        var verifier = File.ReadAllText(Path.Combine(root, "scripts", "verify-intranet-build-context.py"));
+        Assert.Contains("needs: [validate, image-restore]", workflow, StringComparison.Ordinal);
+        Assert.Contains("needs.validate.result", workflow, StringComparison.Ordinal);
+        Assert.Contains("needs.validate.outputs.source", workflow, StringComparison.Ordinal);
+        Assert.Contains("if: cancelled()", workflow, StringComparison.Ordinal);
+        Assert.Contains("needs.image-restore.result", workflow, StringComparison.Ordinal);
+        Assert.Contains("needs.image-restore.outputs.source", workflow, StringComparison.Ordinal);
+        Assert.Contains("test \"$IMAGE_RESTORE_RESULT\" = success", workflow, StringComparison.Ordinal);
+        Assert.Contains("test \"$IMAGE_RESTORE_SHA\" = \"$GITHUB_SHA\"", workflow, StringComparison.Ordinal);
+        Assert.Contains("verify-intranet-build-context.py --lane restore --cleanup", workflow, StringComparison.Ordinal);
+        Assert.Contains("DOCKERFILES = (\"Legacy.Maliev.Intranet/Dockerfile\", \"Legacy.Maliev.Intranet.Bff/Dockerfile\")", verifier, StringComparison.Ordinal);
+        Assert.Contains("for dockerfile in DOCKERFILES:", verifier, StringComparison.Ordinal);
+        Assert.Contains("owner.build(root / dockerfile, root, target=\"build\")", verifier, StringComparison.Ordinal);
     }
 
     [Fact]

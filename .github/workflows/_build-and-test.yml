@@ -7,8 +7,80 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  # Only container builds use this stock runner. The hosted 24.04 image
+  # rejects an unprivileged RootlessKit namespace. No host settings change.
+  image-restore:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 70
+    outputs:
+      source: ${{ steps.attest.outputs.source }}
+    steps:
+      - name: Check out exact Intranet candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify offline ownership and context controls
+        run: python3 -B tests/fixtures/intranet-build-context/test_context_admission.py
+      - name: Verify compatibility and BFF image restore
+        id: image_restore
+        timeout-minutes: 63
+        shell: bash
+        run: |
+          exec python3 -B scripts/verify-intranet-build-context.py --lane restore \
+            --evidence "$RUNNER_TEMP/intranet-restore-admission-evidence"
+      - name: Recheck isolated restore builder cleanup after normal exit, timeout or cancellation
+        if: always() && steps.image_restore.outcome != 'skipped'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          exec python3 -B scripts/verify-intranet-build-context.py --lane restore --cleanup \
+            --evidence "$RUNNER_TEMP/intranet-restore-admission-evidence"
+      - name: Retain restore identities and isolated builder cleanup evidence
+        if: always() && steps.image_restore.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: intranet-image-restore-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/intranet-restore-admission-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Bind both successful image restores to this source
+        id: attest
+        shell: bash
+        run: echo "source=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  # Keep validate / validate required on main, even when an upstream job is skipped.
+  required-result:
     name: validate
+    needs: [validate, image-restore]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions: {}
+    steps:
+      - name: Refuse cancellation
+        if: cancelled()
+        run: exit 1
+      - name: Require both successful jobs on this source
+        if: always()
+        shell: bash
+        env:
+          APPLICATION_RESULT: ${{ needs.validate.result }}
+          APPLICATION_SHA: ${{ needs.validate.outputs.source }}
+          IMAGE_RESTORE_RESULT: ${{ needs.image-restore.result }}
+          IMAGE_RESTORE_SHA: ${{ needs.image-restore.outputs.source }}
+        run: |
+          set -euo pipefail
+          test "$APPLICATION_RESULT" = success
+          test "$IMAGE_RESTORE_RESULT" = success
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$APPLICATION_SHA" = "$GITHUB_SHA"
+          test "$IMAGE_RESTORE_SHA" = "$GITHUB_SHA"
+
+  # Preserve the original job ID used by validation evidence artifacts.
+  validate:
+    name: application
+    outputs:
+      source: ${{ steps.attest.outputs.source }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -578,11 +650,6 @@ jobs:
             --no-build \
             -p:UseLocalMalievDependencies=true \
             --nologo
-      - name: Verify compatibility and BFF image restore
-        shell: bash
-        run: |
-          docker build --file Legacy.Maliev.Intranet/Dockerfile --target build --tag legacy-intranet-compatibility-restore:validation .
-          docker build --file Legacy.Maliev.Intranet.Bff/Dockerfile --target build --tag legacy-intranet-bff-restore:validation .
       - name: Collect and gate Intranet coverage
         shell: bash
         run: |
@@ -704,6 +771,12 @@ jobs:
         timeout-minutes: 1
         shell: bash
         run: git diff --name-status HEAD --
+      - name: Bind completed application validation to the checked-out source
+        id: attest
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "source=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - name: Preserve actual runner validation evidence
         if: always()
         uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/preserve-validation-evidence@45ced0919a604459c7bb5baf7f38d7bc53d708ba
