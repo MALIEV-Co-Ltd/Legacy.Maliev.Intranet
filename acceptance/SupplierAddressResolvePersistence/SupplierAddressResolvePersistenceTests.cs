@@ -178,7 +178,10 @@ public sealed class SupplierAddressResolvePersistenceTests
             await page.Locator("#supplier-tax-number").FillAsync("0123456789012");
             await page.Locator("#supplier-address-1").FillAsync("Synthetic manual street");
             await page.Locator("#supplier-address-2").FillAsync("Synthetic floor 2");
-            await page.Locator("#supplier-country-id").FillAsync("66");
+            var country = page.Locator("#supplier-country-id");
+            await country.SelectOptionAsync("66");
+            await Assertions.Expect(country).ToHaveValueAsync("66");
+            Assert.Equal("Thailand", await country.Locator("option:checked").InnerTextAsync());
             await page.Locator("#supplier-building").FillAsync("Synthetic Building A");
             await page.Locator("#supplier-address-lookup-enabled").ClickAsync();
             var lookupResponse = await page.RunAndWaitForResponseAsync(
