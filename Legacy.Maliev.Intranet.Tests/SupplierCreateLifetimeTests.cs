@@ -79,7 +79,7 @@ public sealed class SupplierCreateLifetimeTests
         {
             Assert.Equal("/bff/suppliers/create-countries", request.RequestUri!.AbsolutePath);
             Calls++;
-            return Task.FromResult(Calls == 1 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : Json("[{\"id\":66,\"name\":\"Thailand\"}]") );
+            return Task.FromResult(Calls == 1 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) : Json("[{\"id\":66,\"name\":\"Thailand\"}]"));
         }
     }
 

@@ -38,7 +38,11 @@ public sealed class SupplierListEmailLinkTests
                 Content = JsonContent.Create(new
                 {
                     items = new[] { new { id = 42, name = "Example", email, telephone = "", website = "", mobile = "", fax = "" } },
-                    pageIndex = 1, totalPages = 1, totalRecords = 1, hasNextPage = false, hasPreviousPage = false,
+                    pageIndex = 1,
+                    totalPages = 1,
+                    totalRecords = 1,
+                    hasNextPage = false,
+                    hasPreviousPage = false,
                 }),
             });
     }

@@ -54,7 +54,11 @@ public sealed class QuotationRequestStatusParityTests
                         new { id = 2, firstName = "Two", done = (bool?)false, email = (string?)null, telephoneNumber = (string?)null, country = (string?)null, taxIdentification = (string?)null },
                         new { id = 3, firstName = "Three", done = (bool?)null, email = (string?)null, telephoneNumber = (string?)null, country = (string?)null, taxIdentification = (string?)null },
                     },
-                    pageIndex = 1, totalPages = 1, totalRecords = 3, hasNextPage = false, hasPreviousPage = false,
+                    pageIndex = 1,
+                    totalPages = 1,
+                    totalRecords = 3,
+                    hasNextPage = false,
+                    hasPreviousPage = false,
                 }),
             });
     }

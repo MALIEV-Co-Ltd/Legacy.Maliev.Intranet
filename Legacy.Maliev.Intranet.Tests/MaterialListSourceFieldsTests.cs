@@ -68,7 +68,11 @@ public sealed class MaterialListSourceFieldsTests
                 Content = JsonContent.Create(new
                 {
                     items = new[] { new { id = 1, materialGroupId = 1, machinable = true, printable = false, name = "Steel", materialNumber = "4140", densityKilogramPerCubicMeter = 7850, materialGroup = new { id = 1, name = "Steel" }, aisi = special ? "<img src=x onerror=alert(1)>" : "4140-AISI", din = special ? "" : "DIN-X", bts = "BTS-X", jis = "JIS-X", uns = "UNS-X", en = "EN-X", afnor = "AFNOR-X", uni = "UNI-X", sis = "SIS-X", sae = "SAE-X", astm = "ASTM-X", ams = "AMS-X", machinabilityPercent = 55, thermalConductivityWattPerMeterKelvin = 42 } },
-                    pageIndex = 1, totalPages = 1, totalRecords = 1, hasNextPage = false, hasPreviousPage = false,
+                    pageIndex = 1,
+                    totalPages = 1,
+                    totalRecords = 1,
+                    hasNextPage = false,
+                    hasPreviousPage = false,
                 }),
             });
     }

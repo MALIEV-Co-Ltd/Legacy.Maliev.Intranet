@@ -78,7 +78,11 @@ public sealed class EmployeeListEmailLinkTests
                 Content = JsonContent.Create(new
                 {
                     items = new[] { new { id = 42, firstName = "Example", lastName = "Person", fullName = "Example Person", email, role = (object?)null } },
-                    pageIndex = 1, totalPages = 1, totalRecords = 1, hasNextPage = false, hasPreviousPage = false,
+                    pageIndex = 1,
+                    totalPages = 1,
+                    totalRecords = 1,
+                    hasNextPage = false,
+                    hasPreviousPage = false,
                 }),
             });
     }
