@@ -1,0 +1,68 @@
+{
+  "employees": {
+    "localSource": "3cff3efb0b2cc0252a43bc0cb0fe4e5a9a5e2489",
+    "localTree": "8ff8a9c031e3aed7e4383c9699ec465b228a377f",
+    "reportSha256": "d74d63b21ae668856c18d0f388fed0e71e4c1fc6a1a706a21f4b9da5202cae16",
+    "publishedManifestSha256": "1771a1851d1bed4693f087cd3e5a92a1ccf9953504a77d91afd679df2986cfcc",
+    "browserReportSha256": "a7ed734c48e43390436be07242b21d1653f1f7e76ecc4f81a9746b540df37135",
+    "images": {
+      "directory-1280-default.jpg": "1ce2da7b6ab2ebf08300faf9bc969806f7d83553628bb14fd13fb57d8e0aa568",
+      "directory-768-expanded.jpg": "90fcc32089b8ca6808686cf1c575fb2b1b29ea7196381c7b15a5b4973cb8d5c6",
+      "directory-390-expanded.jpg": "c2ee5ed234f51957280dd26799bf453c91ee4ad9d748018c02975237106a7a25",
+      "directory-320-default.jpg": "51f01e677b775af6f0698f8f70b18c6a90a893b72066b551503b4bc3e83b140b"
+    }
+  },
+  "customers": {
+    "localSource": "3cff3efb0b2cc0252a43bc0cb0fe4e5a9a5e2489",
+    "localTree": "8ff8a9c031e3aed7e4383c9699ec465b228a377f",
+    "reportSha256": "d74d63b21ae668856c18d0f388fed0e71e4c1fc6a1a706a21f4b9da5202cae16",
+    "publishedManifestSha256": "1771a1851d1bed4693f087cd3e5a92a1ccf9953504a77d91afd679df2986cfcc",
+    "browserReportSha256": "30de40ca84df1a3fd799358f1b48af2cae1662abf346ad18f2ede505d38ed6ef",
+    "images": {
+      "customer-1280-default.jpg": "a84e5ee6018a32a4e65928dace2bb01df17d5bd588174ff642f354aadd04fb86",
+      "customer-768-expanded.jpg": "eb03fc265dde8db1389c701e59f3d061a457b7b9b517130ea66cc2ca60f08625",
+      "customer-390-expanded.jpg": "b9a19b01b08f964ebdda67f8fa721c0a5cddc2c66240756adf29d4ce992d93bc",
+      "customer-320-default.jpg": "a997e8b3c0e55bd7d37abbd8b6f8f87ff61328e5c036648134d7b2c050b44e8c"
+    }
+  },
+  "navigation": {
+    "localSource": "678f254d96cd723c9d289a617bbb3c0bb542f148",
+    "localTree": "006688315bd1469bc0758dab71cbfabb69f7733b",
+    "reportSha256": "7a492eff9189eabe96dd909fef5283c0002e39d0bde2ef3cf69ae0a4ad7f56f8",
+    "publishedManifestSha256": "63f8cf35113d466d047fa838102ddd700b36c3161506ef835921b2aad2943616",
+    "browserReportSha256": "8ce196f8740b5677490808ea687084d0725e1a5964730c83eca0d05ccdabd614",
+    "images": {
+      "compact-320.jpg": "ca707f180254f51e3b945b4db062ccbd41e12a7fa3e201113cab18721434c369",
+      "compact-375.jpg": "eb14475641c11ac2474bc400a3b01108a46ebd1465e63e75a58f233f1418a882",
+      "compact-390.jpg": "630c2525ed87d26d0d348f749b539832510d267f370ab33f1b3b573700217a0b",
+      "editor-1280.jpg": "70e83718ef3cb80e642d22b0efc8623d7e904a3c0e2de5421b7afb123ec785d1",
+      "error-375.jpg": "5474c87b0dd0e01cffa36b863d42184a76b42b0e78b3264aa1dd09b3a8cc98f1"
+    }
+  },
+  "purchase-orders": {
+    "localSource": "a54e441c74bdac8f758812f307767a568c823b98",
+    "localTree": "61cc596d79fe476b29194ec6ea127e2cbb562ffe",
+    "reportSha256": "a2a241ede5525ee43066b8f030383b43c0f73129cb1cd7c6e501e841a0aad2da",
+    "publishedManifestSha256": "3b698a64602ed23aa9b3e3a3d84cb4a4a33a040371f61a119685ecbbd5122a7b",
+    "browserReportSha256": "02c40483836ce17cde6d43c91f97f2c8ced6504dcd95d28f4c9ee7738b560815",
+    "images": {
+      "lines-320.jpg": "2bc7b64f2f920f7615578d0b87bac048c4546998522f9d0344fa2347c2232fec",
+      "lines-768.jpg": "396c30369473b1c2e77521bd702099440cb96fde1d5fca90574b3d8d171f1a17",
+      "lines-1440.jpg": "4497fb9708633f02cb6f61d66d14cdb32f82ef707f1898cf422cd1c2c02c49e1"
+    }
+  },
+  "employee-forms": {
+    "localSource": "4aa940a1a830acd3fe2fdd4ac0a65528df437123",
+    "localTree": "ff18af750993341fcbc9dccdfce9ae1624ca1c92",
+    "reportSha256": "6ce09b666058e514ba70ae6e9a4d393c8fb86c075c2e78d6b3a37863d19bdb9a",
+    "publishedManifestSha256": "d516da4360f3a859c4012175382a13c04e876f79f9fdc99ced687e72ab22da65",
+    "browserReportSha256": "dd22f5f2d3bc3d0c94cc4e334271166a5c03776bcefa7d34f6aacf2b6add92c1",
+    "images": {
+      "birthday-320.jpg": "05cd469b07dc917a1296b80ad70d7645f940caaf848877b2498d758685293d43",
+      "profile-card-320.jpg": "b78ce775f081f6a7750dc172b6bd74e13a617187eb1ac269db0f33ef0706cfa2",
+      "editor-validation-768.jpg": "f46f434592c4279738d8bd53ad38c10276449353a84045c92389ee3db85f47a6",
+      "profile-1440.jpg": "f59b94b312e4f9f74201352b40638cf81bdea2f36e49be2250392472674ec491",
+      "identity-mismatch-390.jpg": "664dbfaa883d7135fde66a2edde10ec159556522a80dd92fdaf4d436167b2fd0"
+    }
+  }
+}
