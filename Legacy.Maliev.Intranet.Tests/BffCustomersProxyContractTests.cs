@@ -21,6 +21,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using BffProgram = Bff::Program;
+using CustomerAccountNotificationProxy = Bff::Legacy.Maliev.Intranet.Bff.Customers.CustomerAccountNotificationProxy;
 using CustomersProxy = Bff::Legacy.Maliev.Intranet.Bff.Customers.CustomersProxy;
 using RelationCountryClient = Bff::Legacy.Maliev.Intranet.Bff.Employees.EmployeeAdministrationCountryClient;
 using CustomerRelationClient = Bff::Legacy.Maliev.Intranet.Bff.Customers.CustomerRelationClient;
@@ -441,7 +442,14 @@ public sealed class BffCustomersProxyContractTests
     }
 
     [Fact]
-    public async Task Create_ValidCsrfAndPermission_CreatesProfileAndIdentityWithServerToken()
+    public Task Create_ValidCsrfAndPermission_CreatesProfileAndIdentityWithServerToken() =>
+        VerifyCreatedWithNotificationAsync(HttpStatusCode.Accepted, "delivered");
+
+    [Fact]
+    public Task Create_OnboardingUnavailable_PreservesCreationWithoutAutomaticRetry() =>
+        VerifyCreatedWithNotificationAsync(HttpStatusCode.ServiceUnavailable, "retry_required");
+
+    private static async Task VerifyCreatedWithNotificationAsync(HttpStatusCode notificationStatus, string expectedDelivery)
     {
         var profile = new RecordingWorkflowHandler(
             (HttpStatusCode.Created, "{\"id\":42}"));
@@ -453,7 +461,8 @@ public sealed class BffCustomersProxyContractTests
             hasPermission: true,
             hasCreatePermission: true,
             profileDownstream: profile,
-            identityDownstream: identity);
+            identityDownstream: identity,
+            notificationStatus: notificationStatus);
         using var client = CreateClient(factory);
         await SignInAsync(client);
 
@@ -479,6 +488,19 @@ public sealed class BffCustomersProxyContractTests
                 Assert.Equal("Bearer signed-service-token", request.Authorization);
                 Assert.Null(request.Body);
             });
+        var notification = Assert.Single(factory.Notifications);
+        Assert.Equal(HttpMethod.Post, notification.Method);
+        Assert.Equal("/notifications/v1/email/NoReply", notification.PathAndQuery);
+        Assert.Equal("Bearer signed-service-token", notification.Authorization);
+        using var payload = System.Text.Json.JsonDocument.Parse(notification.Body!);
+        Assert.Equal("ada@example.com", payload.RootElement.GetProperty("to").GetString());
+        const string callback = "https://web.example.invalid/Account/SetInitialPassword?email=ada@example.com&amp;token=setup-token";
+        var includesCallback = payload.RootElement.GetProperty("body").GetString()?.Contains(callback, StringComparison.Ordinal);
+        Assert.True(includesCallback, "Expected the exact HTML-encoded setup link on the configured onboarding origin.");
+        using var result = System.Text.Json.JsonDocument.Parse(body);
+        Assert.Equal(expectedDelivery, result.RootElement.GetProperty("onboardingDelivery").GetString());
+        Assert.DoesNotContain("setup-token", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("signed-service-token", body, StringComparison.Ordinal);
         Assert.Contains("\"id\":42", body, StringComparison.Ordinal);
         Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase);
     }
@@ -502,6 +524,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(profile.Requests);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -531,6 +554,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Empty(profile.Requests);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -552,6 +576,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Empty(profile.Requests);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -579,6 +604,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Contains("telephone", body, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(profile.Requests);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -599,6 +625,7 @@ public sealed class BffCustomersProxyContractTests
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(HttpMethod.Post, Assert.Single(profile.Requests).Method);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -635,6 +662,7 @@ public sealed class BffCustomersProxyContractTests
             Assert.Equal(downstreamKey, request.IdempotencyKey);
         });
         Assert.Equal(2, identity.Requests.Count);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -667,6 +695,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.True(Guid.TryParse(profile.Requests[0].IdempotencyKey, out _));
         Assert.True(Guid.TryParse(profile.Requests[1].IdempotencyKey, out _));
         Assert.NotEqual(profile.Requests[0].IdempotencyKey, profile.Requests[1].IdempotencyKey);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -692,6 +721,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Equal(TimeSpan.FromSeconds(2), response.Headers.RetryAfter?.Delta);
         Assert.Equal(1, profile.RequestCount);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -712,6 +742,7 @@ public sealed class BffCustomersProxyContractTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Empty(profile.Requests);
         Assert.Empty(identity.Requests);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -738,6 +769,7 @@ public sealed class BffCustomersProxyContractTests
         using var response = await SendCreateAsync(client, ValidCreateRequest(), includeCsrf: true);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Single(factory.Notifications);
     }
 
     [Fact]
@@ -764,6 +796,7 @@ public sealed class BffCustomersProxyContractTests
         using var response = await SendCreateAsync(client, ValidCreateRequest(), includeCsrf: true);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Empty(factory.Notifications);
     }
 
     [Fact]
@@ -1598,9 +1631,14 @@ public sealed class BffCustomersProxyContractTests
         bool hasReadPermission = false,
         bool hasUpdatePermission = false,
         HttpMessageHandler? updateDownstream = null,
-        string[]? relationPermissions = null)
+        string[]? relationPermissions = null,
+        HttpStatusCode notificationStatus = HttpStatusCode.Accepted)
         : WebApplicationFactory<BffProgram>
     {
+        private readonly RecordingWorkflowHandler notifications = new((notificationStatus, "{}"));
+
+        public IReadOnlyList<RecordedRequest> Notifications => notifications.Requests;
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Testing");
@@ -1608,6 +1646,8 @@ public sealed class BffCustomersProxyContractTests
             builder.UseSetting("Services:Auth", "http://auth/");
             builder.UseSetting("Services:Catalog", "http://catalog/");
             builder.UseSetting("Services:Customer", "http://customer/");
+            builder.UseSetting("Services:Notification", "http://notification/");
+            builder.UseSetting("CustomerOnboarding:PublicWebBaseUrl", "https://web.example.invalid/");
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<ILegacyAuthClient>();
@@ -1628,6 +1668,8 @@ public sealed class BffCustomersProxyContractTests
                 services.RemoveAll<ICustomerIdentityCreationClient>();
                 services.AddHttpClient<ICustomerIdentityCreationClient, CustomerIdentityCreationClient>()
                     .ConfigurePrimaryHttpMessageHandler(() => identityDownstream ?? downstream);
+                services.AddHttpClient<CustomerAccountNotificationProxy>()
+                    .ConfigurePrimaryHttpMessageHandler(() => notifications);
             });
         }
     }

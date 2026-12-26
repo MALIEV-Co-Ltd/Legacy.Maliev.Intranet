@@ -1200,8 +1200,12 @@ public sealed class CustomerDetailBrowserTests(
         IReadOnlyList<string>? permissions = null,
         CustomerBoundaryState? state = null)
     {
-        // Relation scenarios use a synthetic employee session. Keep the external login SDK offline.
-        await page.RouteAsync("https://accounts.google.com/**", route => route.AbortAsync());
+        // An authenticated synthetic customer page never initializes sign-in. Aborting the
+        // shell's script creates a browser console error even when every local asset loads.
+        await page.RouteAsync("https://accounts.google.com/**", route =>
+            route.Request is { Method: "GET", ResourceType: "script", Url: "https://accounts.google.com/gsi/client" }
+                ? route.FulfillAsync(new() { Status = 200, ContentType = "text/javascript", Body = "" })
+                : route.AbortAsync());
         state ??= new();
         permissions ??= ["legacy-customer.customers.read", "legacy-customer.customers.update"];
         await page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()

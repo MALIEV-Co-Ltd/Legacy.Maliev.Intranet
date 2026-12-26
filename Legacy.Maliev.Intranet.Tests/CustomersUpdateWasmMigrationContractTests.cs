@@ -16,10 +16,13 @@ public sealed class CustomersUpdateWasmMigrationContractTests
         var thai = File.ReadAllText(Path.Combine(root, "Legacy.Maliev.Intranet.Client.Features.Customers", "Pages", "CustomerView.th.resx"));
 
         Assert.Contains("CustomerUpdateRequest", view, StringComparison.Ordinal);
-        Assert.Contains("HttpMethod.Put", view, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}/versioned", view, StringComparison.Ordinal);
         Assert.Contains("response.Headers.ETag", view, StringComparison.Ordinal);
-        Assert.Contains("request.Headers.TryAddWithoutValidation(\"If-Match\", customerRevision)", view, StringComparison.Ordinal);
+        Assert.Contains("var revision = customerRevision;", view, StringComparison.Ordinal);
+        Assert.Contains("!ReferenceEquals(validatedContext, editContext) || Id != customerId", view, StringComparison.Ordinal);
+        Assert.Contains("!string.Equals(customerRevision, revision, StringComparison.Ordinal) || !canEdit || !editing", view, StringComparison.Ordinal);
+        Assert.Contains("HttpMethod.Put, $\"/bff/customers/{customerId}/versioned\"", view, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.Add(\"X-CSRF-TOKEN\", session.CsrfToken)", view, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.TryAddWithoutValidation(\"If-Match\", revision)", view, StringComparison.Ordinal);
         Assert.Contains("HttpStatusCode.PreconditionFailed", view, StringComparison.Ordinal);
         Assert.Contains("ReloadLatest", view, StringComparison.Ordinal);
         Assert.Contains("@if (operationConflict)", view, StringComparison.Ordinal);

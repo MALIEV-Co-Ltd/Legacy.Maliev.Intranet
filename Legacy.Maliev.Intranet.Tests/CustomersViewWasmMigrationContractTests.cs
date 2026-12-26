@@ -119,7 +119,9 @@ public sealed class CustomersViewWasmMigrationContractTests
         Assert.Contains("@page \"/Customers/View\"", page, StringComparison.Ordinal);
         Assert.Contains("[Authorize", page, StringComparison.Ordinal);
         Assert.Contains("[SupplyParameterFromQuery(Name = \"id\")]", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}", page, StringComparison.Ordinal);
+        Assert.Contains("var request = customerLoadGate.Begin(Id);", page, StringComparison.Ordinal);
+        Assert.Contains("Http.GetForPresentationAsync($\"/bff/customers/{request.CustomerId}/versioned\", request.CancellationToken)", page, StringComparison.Ordinal);
+        Assert.Contains("customer.Id != request.CustomerId", page, StringComparison.Ordinal);
         Assert.Contains("HttpStatusCode.Unauthorized", page, StringComparison.Ordinal);
         Assert.Contains("HttpStatusCode.Forbidden", page, StringComparison.Ordinal);
         Assert.Contains("HttpStatusCode.NotFound", page, StringComparison.Ordinal);
@@ -173,11 +175,12 @@ public sealed class CustomersViewWasmMigrationContractTests
         Assert.Contains("legacy.orders.read", page, StringComparison.Ordinal);
         Assert.Contains("legacy.quotations.read", page, StringComparison.Ordinal);
         Assert.Contains("legacy.accounting.read", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}/activity", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}/orders", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}/quotations", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/customers/{Id}/invoices", page, StringComparison.Ordinal);
-        Assert.Contains("item.CustomerId != Id", page, StringComparison.Ordinal);
+        Assert.Contains("BeginHistoryRequest(customerId, revision, token, \"activity\", $\"/bff/customers/{customerId}/activity?size={HistoryPageSize}\")", page, StringComparison.Ordinal);
+        Assert.Contains("BeginHistoryRequest(customerId, revision, token, \"orders\", $\"/bff/customers/{customerId}/orders?index={pageIndex}&size={HistoryPageSize}\")", page, StringComparison.Ordinal);
+        Assert.Contains("BeginHistoryRequest(customerId, revision, token, \"quotations\", $\"/bff/customers/{customerId}/quotations?index={pageIndex}&size={HistoryPageSize}\")", page, StringComparison.Ordinal);
+        Assert.Contains("BeginHistoryRequest(customerId, revision, token, \"invoices\", $\"/bff/customers/{customerId}/invoices?index={pageIndex}&size={HistoryPageSize}\")", page, StringComparison.Ordinal);
+        Assert.Contains("if (!IsCurrentHistory(customerId, revision, token) || !IsTabAllowed(family)) return null;", page, StringComparison.Ordinal);
+        Assert.Contains("item.CustomerId != customerId", page, StringComparison.Ordinal);
         Assert.Contains("HttpStatusCode.ServiceUnavailable", page, StringComparison.Ordinal);
         Assert.Contains("CancellationTokenSource", page, StringComparison.Ordinal);
         Assert.Contains("customerLoadGate.Begin", page, StringComparison.Ordinal);

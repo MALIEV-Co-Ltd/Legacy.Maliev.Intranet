@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Bunit;
+using Legacy.Maliev.Intranet.Client.Shared.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,6 +49,72 @@ public sealed class BreadcrumbAndMaterialIconContractTests : BunitContext
             "Legacy.Maliev.Intranet.Client/wwwroot/css/module-pages.css",
             "data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23657380' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
             "Decorative native-select disclosure indicator with no interactive semantics"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceActionLink.razor",
+            """
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                    <path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75"
+                          stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            """,
+            "Decorative arrow beside the workspace action link text"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M2 3h16v14H2zM7 3v14M13 3v14\" /></svg>",
+            "Decorative columns indicator beside the localized column chooser label"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M17 9a7 7 0 1 0-1 5M17 4v5h-5\" /></svg>",
+            "Decorative refresh indicator beside the localized reload label"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor",
+            """
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+                                                        @if (Query.SortKey != column.Key || !Query.Descending)
+                                                        {
+                                                            <path d="M4 6l4-4 4 4" />
+                                                        }
+                                                        @if (Query.SortKey != column.Key || Query.Descending)
+                                                        {
+                                                            <path d="M4 10l4 4 4-4" />
+                                                        }
+                                                    </svg>
+            """,
+            "Decorative sort arrows for a column heading with aria-sort"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor",
+            """
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20">
+                                                        <path d="@(expanded ? "M5 12l5-5 5 5" : "M5 8l5 5 5-5")" />
+                                                    </svg>
+            """,
+            "Decorative row disclosure for a labelled button with aria-expanded"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M5 4v12M15 5l-5 5 5 5\" /></svg>",
+            "Decorative first-page indicator for the localized pager button"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M12 5l-5 5 5 5\" /></svg>",
+            "Decorative previous-page indicator for the localized pager button"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M8 5l5 5-5 5\" /></svg>",
+            "Decorative next-page indicator for the localized pager button"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor",
+            "<svg aria-hidden=\"true\" viewBox=\"0 0 20 20\" width=\"18\" height=\"18\"><path d=\"M15 4v12M5 5l5 5-5 5\" /></svg>",
+            "Decorative last-page indicator for the localized pager button"),
+        new(
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceRecovery.razor",
+            """
+            <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"
+                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="16" cy="16" r="13" />
+                        <path d="M16 9v9m0 5v-.5" />
+                    </svg>
+            """,
+            "Decorative warning beside the recovery alert heading and description"),
     ];
     private static readonly IReadOnlySet<string> DependencyManifestNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -153,6 +220,64 @@ public sealed class BreadcrumbAndMaterialIconContractTests : BunitContext
         Assert.Equal("เส้นทางนำทาง", thai["BreadcrumbLabel"]);
         Assert.False(string.IsNullOrWhiteSpace(english["More"]));
         Assert.False(string.IsNullOrWhiteSpace(thai["More"]));
+    }
+
+    [Theory]
+    [InlineData("en", "Columns", "First", "Previous", "Next", "Last")]
+    [InlineData("th", "คอลัมน์", "หน้าแรก", "ก่อนหน้า", "ถัดไป", "หน้าสุดท้าย")]
+    public async Task Workspace_grid_controls_retain_accessible_names_and_one_based_paging(
+        string language, string columns, string first, string previous, string next, string last)
+    {
+        var original = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language);
+            Services.AddLocalization();
+            var query = new WorkspaceGridQuery("", "name", false, 3, 10);
+            var requests = new List<WorkspaceGridQuery>();
+            var title = language == "th" ? "ชื่อ" : "Name";
+            var refresh = language == "th" ? "โหลดใหม่" : "Refresh";
+            var expand = language == "th" ? "แสดง A" : "Show A";
+            var collapse = language == "th" ? "ซ่อน A" : "Hide A";
+            var grid = Render<WorkspaceGrid<string>>(parameters => parameters
+                .Add(g => g.Id, "sample")
+                .Add(g => g.TableLabel, title)
+                .Add(g => g.FilterLabel, title)
+                .Add(g => g.RefreshLabel, refresh)
+                .Add(g => g.PagesLabel, title)
+                .Add(g => g.ActionsLabel, title)
+                .Add(g => g.Query, query)
+                .Add(g => g.PageCount, 5)
+                .Add(g => g.TotalCount, 50)
+                .Add(g => g.PageSizeOptions, new[] { 10, 25 })
+                .Add(g => g.Items, new[] { "A" })
+                .Add(g => g.RowKey, value => value)
+                .Add(g => g.Columns, new[] { new WorkspaceGridColumn<string>("name", title, value => value, Sortable: true) })
+                .Add(g => g.ExpandLabel, _ => expand)
+                .Add(g => g.CollapseLabel, _ => collapse)
+                .Add(g => g.QuickViewContent, value => builder => builder.AddContent(0, value))
+                .Add(g => g.RequestChanged, (WorkspaceGridQuery updated) => requests.Add(updated)));
+
+            Assert.Equal(columns, grid.Find("button[aria-controls='sample-columns']").TextContent.Trim());
+            Assert.Equal(title, grid.Find("th[aria-sort='ascending'] button").TextContent.Trim());
+            Assert.Equal(refresh, grid.Find($"button[aria-label='{refresh}']").TextContent.Trim());
+            await grid.Find($"button[aria-label='{expand}'][aria-expanded='false']").ClickAsync();
+            Assert.NotNull(grid.Find($"button[aria-label='{collapse}'][aria-expanded='true']"));
+            foreach (var label in new[] { first, previous, next, last })
+            {
+                var button = grid.Find($"nav button[aria-label='{label}']");
+                Assert.False(button.HasAttribute("disabled"));
+                await button.ClickAsync();
+            }
+
+            Assert.Equal(new[] { 1, 2, 4, 5 }, requests.Select(request => request.PageIndex));
+            Assert.All(requests, request => Assert.Equal(query with { PageIndex = request.PageIndex }, request));
+            Assert.All(grid.FindAll("button svg"), icon => Assert.Equal("true", icon.GetAttribute("aria-hidden")));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
     }
 
     [Fact]

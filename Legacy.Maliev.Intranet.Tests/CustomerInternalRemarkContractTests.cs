@@ -35,8 +35,13 @@ public sealed class CustomerInternalRemarkContractTests
 
         Assert.True(File.Exists(componentPath));
         Assert.True(File.Exists(mapperPath));
-        Assert.Contains("/bff/customers/{Id}/internal-remark", page, StringComparison.Ordinal);
-        Assert.Contains("X-CSRF-TOKEN", page, StringComparison.Ordinal);
+        Assert.Contains("Http.GetForPresentationAsync($\"/bff/customers/{customerId}/internal-remark\", token)", page, StringComparison.Ordinal);
+        Assert.Contains("loaded.CustomerId != customerId", page, StringComparison.Ordinal);
+        Assert.Contains("var remark = internalRemarkEditModel.InternalRemark;", page, StringComparison.Ordinal);
+        Assert.Contains("HttpMethod.Put, $\"/bff/customers/{customerId}/internal-remark\"", page, StringComparison.Ordinal);
+        Assert.Contains("JsonContent.Create(new CustomerInternalRemarkUpdateRequest { InternalRemark = remark })", page, StringComparison.Ordinal);
+        Assert.Contains("internalRemarkUnsettled.Add(customerId);", page, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.Add(\"X-CSRF-TOKEN\", session.CsrfToken)", page, StringComparison.Ordinal);
         Assert.Contains("CustomerInternalRemark", page, StringComparison.Ordinal);
         Assert.Contains("InternalRemarkPrivateDescription", english, StringComparison.Ordinal);
         Assert.Contains("InternalRemarkPrivateDescription", thai, StringComparison.Ordinal);
