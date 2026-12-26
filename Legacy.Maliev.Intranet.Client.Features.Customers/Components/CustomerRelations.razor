@@ -23,7 +23,7 @@
     {
         @if (editContext is null)
         {
-            <ShadcnButton ButtonType="ShadcnButtonType.Button" OnClick="@(() => BeginAsync(kind!))">@Localize("ReloadRelation")</ShadcnButton>
+            @if (CanReload(kind!)) { <ShadcnButton ButtonType="ShadcnButtonType.Button" OnClick="ReloadAsync">@Localize("ReloadRelation")</ShadcnButton> }
             <ShadcnButton ButtonType="ShadcnButtonType.Button" OnClick="CancelAsync">@Localize("Cancel")</ShadcnButton>
         }
         else
@@ -52,7 +52,7 @@
             </div>
             <div class="customer-relations__actions">
                 <ShadcnButton ButtonType="ShadcnButtonType.Submit" Disabled="@(saving || needsReload)">@(saving ? Localize("Saving") : Localize("SaveRelation"))</ShadcnButton>
-                @if (needsReload && !unsettled.Contains((Customer.Id, kind!))) { <ShadcnButton ButtonType="ShadcnButtonType.Button" OnClick="@(() => BeginAsync(kind!))" Disabled="@saving">@Localize("ReloadRelation")</ShadcnButton> }
+                @if (needsReload && CanReload(kind!)) { <ShadcnButton ButtonType="ShadcnButtonType.Button" OnClick="ReloadAsync" Disabled="@saving">@Localize("ReloadRelation")</ShadcnButton> }
                 <ShadcnButton ButtonType="ShadcnButtonType.Button" Variant="ShadcnButtonVariant.Ghost" OnClick="CancelAsync" Disabled="@saving">@Localize("Cancel")</ShadcnButton>
             </div>
         </EditForm>
@@ -72,6 +72,7 @@
     private CustomerDetail? boundCustomer;
     private long editorRevision;
     private readonly HashSet<(int CustomerId, string Kind)> unsettled = [];
+    private long? reloadAuthorization;
     private string? kind, relation, version, customerVersion, error, saved;
     private bool loading, saving, needsReload;
     private CustomerCompanyEdit company = new();
@@ -84,6 +85,7 @@
     {
         if (ReferenceEquals(boundCustomer, Customer)) return;
         boundCustomer = Customer;
+        reloadAuthorization = null;
         editorRevision++;
         kind = relation = version = customerVersion = error = saved = null;
         editContext = null;
@@ -93,22 +95,37 @@
     private bool CanEditRelation(string selected)
     {
         var id = selected == "company" ? Customer.CompanyId : selected == "billing" ? Customer.BillingAddressId : Customer.ShippingAddressId;
+        return CanEditBinding(selected, id is null);
+    }
+
+    private bool CanEditBinding(string selected, bool create)
+    {
         var domain = selected == "company" ? "companies" : "addresses";
         return Permissions.Contains("legacy-customer.customers.update", StringComparer.Ordinal) &&
-            (id is null ? Permissions.Contains($"legacy-customer.{domain}.create", StringComparer.Ordinal) :
+            (create ? Permissions.Contains($"legacy-customer.{domain}.create", StringComparer.Ordinal) :
                 Permissions.Contains($"legacy-customer.{domain}.read", StringComparer.Ordinal) && Permissions.Contains($"legacy-customer.{domain}.update", StringComparer.Ordinal));
     }
 
-    private async Task BeginAsync(string selected)
+    private bool CanReload(string selected) =>
+        !unsettled.Contains((Customer.Id, selected)) ||
+        kind == selected && reloadAuthorization is long revision && AuthorizationRevision?.Invoke() == revision &&
+        Permissions.Contains("legacy-customer.customers.read", StringComparer.Ordinal) && CanEditBinding(selected, false);
+
+    private Task BeginAsync(string selected) => LoadRelationAsync(selected, explicitReload: false);
+
+    private Task ReloadAsync() => kind is null ? Task.CompletedTask : LoadRelationAsync(kind, explicitReload: true);
+
+    private async Task LoadRelationAsync(string selected, bool explicitReload)
     {
         if (Locked || !CanEditRelation(selected) || loading || saving) return;
-        if (unsettled.Contains((Customer.Id, selected))) { error = Localize("RelationOutcomeUnknown"); return; }
+        var reconcile = unsettled.Contains((Customer.Id, selected));
+        if (reconcile && (!explicitReload || !CanReload(selected))) { error = Localize("RelationOutcomeUnknown"); return; }
         var customer = Customer;
         var customerId = Customer.Id;
         var revision = ++editorRevision;
         var authorizationRevision = AuthorizationRevision?.Invoke();
         bool Current() => !lifetime.IsCancellationRequested && editorRevision == revision && ReferenceEquals(Customer, customer)
-            && kind == selected && !Locked && CanEditRelation(selected)
+            && kind == selected && !Locked && CanEditRelation(selected) && (!reconcile || CanReload(selected))
             && (AuthorizationRevision is null || authorizationRevision is not null && AuthorizationRevision() == authorizationRevision);
         kind = selected;
         loading = true;
@@ -129,6 +146,10 @@
             if (latest is null || latest.Id != customerId || !ValidVersion(profileResponse.Headers.ETag?.ToString(), 8))
             { error = Localize("InvalidResponse"); return; }
             var id = selected == "company" ? latest.CompanyId : selected == "billing" ? latest.BillingAddressId : latest.ShippingAddressId;
+            // Never replay a create after an unconfirmed save. Resolve the actual attachment
+            // and require read and update access, even if the original editor was a create.
+            if (reconcile && id is not > 0) { error = Localize("RelationOutcomeUnknown"); return; }
+            if (id is <= 0 || !CanEditBinding(selected, id is null)) { error = Localize("ForbiddenUpdate"); return; }
             relation = id?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "new";
             using var response = await Http.GetForPresentationAsync($"/bff/customers/{customerId}/relations/{selected}/{relation}", lifetime.Token);
             if (!Current()) return;
@@ -139,6 +160,7 @@
             if (!Current()) return;
             if (value is null || value.CustomerId != customerId || value.RelationId != id ||
                 !ValidVersion(version, 64) || !ValidVersion(customerVersion, 8) ||
+                (reconcile && customerVersion != profileResponse.Headers.ETag?.ToString()) ||
                 (kind == "company" ? value.Address is not null || (id is null ? value.Company is not null : value.Company is null || value.Company.Id != id)
                     : value.Company is not null || (id is null ? value.Address is not null : value.Address is null || value.Address.Id != id)))
             { error = Localize("InvalidResponse"); return; }
@@ -158,6 +180,12 @@
                     address.CountryId != 0 && countries.All(country => country.Id != address.CountryId))
                 { error = Localize("CountriesUnavailable"); return; }
             }
+            if (reconcile)
+            {
+                if (!Current() || !CanEditBinding(selected, false)) return;
+                unsettled.Remove((customerId, selected));
+                reloadAuthorization = null;
+            }
             editContext = new(kind == "company" ? (object)company : address);
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -168,7 +196,8 @@
 
     private async Task SaveAsync()
     {
-        if (saving || needsReload || kind is null || version is null || customerVersion is null || editContext is null) return;
+        if (saving || needsReload || kind is null || unsettled.Contains((Customer.Id, kind)) ||
+            version is null || customerVersion is null || editContext is null) return;
         var customer = Customer;
         var selectedKind = kind;
         var selectedRelation = relation;
@@ -179,19 +208,22 @@
         var snapshot = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
             selectedKind == "company" ? (object)company : address, System.Text.Json.JsonSerializerOptions.Web);
         var authorizationRevision = AuthorizationRevision?.Invoke();
-        void MarkUncertain()
+        void MarkUncertain(bool allowReload = false)
         {
             unsettled.Add((customer.Id, selectedKind));
-            if (!lifetime.IsCancellationRequested && Customer.Id == customer.Id && kind == selectedKind)
+            if (!lifetime.IsCancellationRequested && editorRevision == revision && ReferenceEquals(customer, Customer)
+                && ReferenceEquals(validatingContext, editContext) && kind == selectedKind)
             {
                 needsReload = true;
-                error = Localize("RelationOutcomeUnknown");
+                reloadAuthorization = allowReload ? authorizationRevision : null;
+                error = Localize(CanReload(selectedKind) ? "RelationReloadRequired" : "RelationOutcomeUnknown");
             }
         }
         bool StillCurrent() => !lifetime.IsCancellationRequested && !Locked && !needsReload
             && ReferenceEquals(customer, Customer) && ReferenceEquals(validatingContext, editContext)
             && kind == selectedKind && relation == selectedRelation && version == selectedVersion
             && customerVersion == selectedCustomerVersion && CanEditRelation(selectedKind)
+            && CanEditBinding(selectedKind, selectedRelation == "new")
             && snapshot.AsSpan().SequenceEqual(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(
                 selectedKind == "company" ? (object)company : address, System.Text.Json.JsonSerializerOptions.Web))
             && (AuthorizationRevision is null || authorizationRevision is not null && AuthorizationRevision() == authorizationRevision);
@@ -226,7 +258,8 @@
             }
             if (!response.IsSuccessStatusCode)
             {
-                MarkUncertain();
+                MarkUncertain(allowReload: response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Conflict
+                    or HttpStatusCode.PreconditionFailed || (int)response.StatusCode >= 500);
                 return;
             }
             // Confirm the scoped producer acknowledgement before reporting success.
@@ -235,7 +268,7 @@
             var newId = response.Headers.TryGetValues("X-Relation-Id", out var ids) ? ids.SingleOrDefault() : null;
             if (response.StatusCode != HttpStatusCode.NoContent || !ValidVersion(newVersion, 64) || !ValidVersion(newCustomerVersion, 8) ||
                 !int.TryParse(newId, out var boundId) || boundId <= 0 || relation != "new" && newId != relation)
-            { MarkUncertain(); return; }
+            { MarkUncertain(allowReload: true); return; }
             var savedKind = kind;
             saved = Localize("RelationSaved_" + kind);
             kind = null;
@@ -265,6 +298,14 @@
     });
     private static bool ValidVersion(string? value, int length) => value is not null && value.Length == length + 2 && value[0] == '"' && value[^1] == '"' &&
         value.AsSpan(1, length).IndexOfAnyExcept("0123456789abcdefABCDEF".AsSpan()) < 0;
-    private async Task CancelAsync() { editorRevision++; kind = null; editContext = null; error = null; await EditingChanged.InvokeAsync(false); }
+    private async Task CancelAsync()
+    {
+        editorRevision++;
+        kind = null;
+        editContext = null;
+        reloadAuthorization = null;
+        error = null;
+        await EditingChanged.InvokeAsync(false);
+    }
     public void Dispose() { editorRevision++; lifetime.Cancel(); lifetime.Dispose(); }
 }

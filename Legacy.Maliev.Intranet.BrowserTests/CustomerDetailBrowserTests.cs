@@ -29,7 +29,7 @@ public sealed class CustomerDetailBrowserTests(
         await StubCustomerDetailBoundariesAsync(page);
 
         await page.GotoAsync(new Uri(server.BaseUri, "Customers/View?id=69738").AbsoluteUri);
-        await page.GetByRole(AriaRole.Heading, new() { Name = "ธันวรินต์ กวินภัทรลักษณ์", Level = 1 }).WaitForAsync();
+        await page.GetByRole(AriaRole.Heading, new() { Name = "ลูกค้าสาธิต ฝ่ายผลิตตัวอย่าง", Level = 1 }).WaitForAsync();
 
         Assert.Equal(1, await page.Locator(".customer-detail").CountAsync());
         Assert.Equal(1, await page.Locator(".customer-detail__header").CountAsync());
@@ -738,6 +738,7 @@ public sealed class CustomerDetailBrowserTests(
         // Current issuer has profile permissions, but no company/address permission claims.
         await StubCustomerDetailBoundariesAsync(page);
         await page.GotoAsync(new Uri(server.BaseUri, "Customers/View?id=69738").AbsoluteUri);
+        await page.GetByRole(AriaRole.Heading, new() { Name = "ลูกค้าสาธิต ฝ่ายผลิตตัวอย่าง", Level = 1 }).WaitForAsync();
         foreach (var name in new[] { "Edit company", "Edit billing address", "Edit shipping address" })
             await Assertions.Expect(page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true })).ToBeDisabledAsync();
         await page.GetByText("Your current permissions do not allow company or address edits.", new() { Exact = true }).WaitForAsync();
@@ -1199,6 +1200,8 @@ public sealed class CustomerDetailBrowserTests(
         IReadOnlyList<string>? permissions = null,
         CustomerBoundaryState? state = null)
     {
+        // Relation scenarios use a synthetic employee session. Keep the external login SDK offline.
+        await page.RouteAsync("https://accounts.google.com/**", route => route.AbortAsync());
         state ??= new();
         permissions ??= ["legacy-customer.customers.read", "legacy-customer.customers.update"];
         await page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()
@@ -1369,22 +1372,22 @@ public sealed class CustomerDetailBrowserTests(
     private static object CreateCustomer() => new
     {
         id = 69738,
-        firstName = "ธันวรินต์",
-        lastName = "กวินภัทรลักษณ์",
-        fullName = "ธันวรินต์ กวินภัทรลักษณ์",
+        firstName = "ลูกค้าสาธิต",
+        lastName = "ฝ่ายผลิตตัวอย่าง",
+        fullName = "ลูกค้าสาธิต ฝ่ายผลิตตัวอย่าง",
         telephone = (string?)null,
-        mobile = "0612024146",
+        mobile = "+12025550106",
         fax = (string?)null,
-        email = "thunwalin@theonesamui.com",
-        dateOfBirth = "1992-08-12T00:00:00Z",
+        email = "customer-profile@example.invalid",
+        dateOfBirth = "2000-02-29T00:00:00Z",
         companyId = 77,
         billingAddressId = 101,
         shippingAddressId = 102,
         createdDate = "2026-07-13T02:43:00Z",
         modifiedDate = "2026-07-13T02:44:00Z",
-        billingAddress = new { id = 101, building = "128/41", addressLine1 = "หมู่ที่ 1 ตำบลบ่อผุด", addressLine2 = (string?)null, city = "อำเภอเกาะสมุย", state = "สุราษฎร์ธานี", postalCode = "84320", countryId = 764, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" },
-        company = new { id = 77, name = "บริษัท เดอะ สมุย วัน จำกัด", taxNumber = "0845560005099 (สำนักงานใหญ่)", registrar = (string?)null, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" },
-        shippingAddress = new { id = 102, building = "128/41", addressLine1 = "หมู่ที่ 1 ตำบลบ่อผุด", addressLine2 = (string?)null, city = "อำเภอเกาะสมุย", state = "สุราษฎร์ธานี", postalCode = "84320", countryId = 764, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" }
+        billingAddress = new { id = 101, building = "101/99", addressLine1 = "ชั้นตัวอย่าง เขตทดสอบโรงงาน", addressLine2 = (string?)null, city = "อำเภอเมืองตัวอย่าง", state = "จังหวัดจำลอง", postalCode = "00000", countryId = 764, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" },
+        company = new { id = 77, name = "บริษัท ตัวอย่างการผลิตเพื่อทดสอบ จำกัด", taxNumber = "0000000000000 (สาขาทดสอบสมมติ)", registrar = (string?)null, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" },
+        shippingAddress = new { id = 102, building = "101/99", addressLine1 = "ชั้นตัวอย่าง เขตทดสอบโรงงาน", addressLine2 = (string?)null, city = "อำเภอเมืองตัวอย่าง", state = "จังหวัดจำลอง", postalCode = "00000", countryId = 764, createdDate = "2026-07-13T02:43:00Z", modifiedDate = "2026-07-13T02:44:00Z" }
     };
 
     private static object CreateOrderPage(int pageIndex, int customerId = 69738)
