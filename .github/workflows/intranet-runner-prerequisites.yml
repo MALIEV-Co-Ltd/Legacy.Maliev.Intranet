@@ -1,0 +1,49 @@
+name: Intranet runner prerequisite evidence
+
+on:
+  push:
+    branches: [codex/intranet-rootless-prerequisites-332]
+
+permissions: {}
+
+jobs:
+  runner-prerequisites:
+    if: github.repository == 'MALIEV-Co-Ltd/Legacy.Maliev.Intranet'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify stock prerequisites without installing packages or starting an engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux && test "$RUNNER_ARCH" = X64
+          test "$(id -u)" != 0
+          tmp="$(mktemp -d "$RUNNER_TEMP/iv-check.XXXXXXXX")"
+          trap 'rm -rf --one-file-system -- "$tmp"' EXIT
+          cd "$tmp"
+          printf 'source=%s runner=%s\n' "$GITHUB_SHA" "$ImageVersion"
+          dpkg-query --show docker-ce docker-ce-cli uidmap slirp4netns
+          test "$(dpkg-query --show --showformat='${Version}' docker-ce)" = '5:28.0.4-1~ubuntu.24.04~noble'
+          for name in docker dockerd newuidmap newgidmap slirp4netns; do
+            test -x "/usr/bin/$name"
+          done
+          for name in subuid subgid; do
+            awk -F: -v user="$(id -un)" -v uid="$(id -u)" \
+              '($1 == user || $1 == uid) && $3 >= 65536 { ok=1 } END { exit !ok }' "/etc/$name"
+            echo "$name range sufficient"
+          done
+          # SHA-256 and size from Docker's signed Ubuntu Noble amd64 package index.
+          curl -q --fail --silent --show-error --proto '=https' --max-time 60 --retry 2 \
+            'https://download.docker.com/linux/ubuntu/dists/noble/pool/stable/amd64/docker-ce-rootless-extras_28.0.4-1~ubuntu.24.04~noble_amd64.deb' -o extras.deb
+          test "$(stat -c %s extras.deb)" = 6092294
+          echo '2abb177d60561ac77b50a42b60500ab194b70f40f4b225d837c1fdccaaab7a28  extras.deb' | sha256sum --check
+          dpkg-deb --fsys-tarfile extras.deb | tar -xf - --no-same-owner --no-same-permissions \
+            ./usr/bin/dockerd-rootless.sh ./usr/bin/rootlesskit
+          echo '5a4fcf228be8e5d2fd6c0676c858372a2afb95144675d02f215301272c344f65  usr/bin/dockerd-rootless.sh' | sha256sum --check
+          echo '3fa061ae2f492af6d49f9b4f2b0e610b5e22f8771fe77a369271b87cfa473f41  usr/bin/rootlesskit' | sha256sum --check
+          mkdir home run
+          env -i PATH=/usr/bin:/bin HOME="$tmp/home" XDG_RUNTIME_DIR="$tmp/run" \
+            ./usr/bin/rootlesskit --net=none --state-dir="$tmp/state" /bin/true
+          echo 'Rootless namespace created and exited. No Docker daemon, build or application started.'
