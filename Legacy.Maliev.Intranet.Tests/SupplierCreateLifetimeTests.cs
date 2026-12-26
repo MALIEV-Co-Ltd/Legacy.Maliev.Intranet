@@ -88,10 +88,10 @@ public sealed class SupplierCreateLifetimeTests
     [InlineData("en", HttpStatusCode.Conflict, "The request returned status 409. The supplier request conflicted with existing data.", "The supplier may have been created. Check the supplier list before trying again.")]
     [InlineData("en", HttpStatusCode.TooManyRequests, "The request returned status 429. The server is limiting requests.", "The supplier may have been created. Check the supplier list before trying again.")]
     [InlineData("en", HttpStatusCode.InternalServerError, "The request returned status 500.", "The supplier may have been created. Check the supplier list before trying again.")]
-    [InlineData("th", HttpStatusCode.Forbidden, "คำขอส่งคืนสถานะ 403 เซิร์ฟเวอร์ปฏิเสธคำขอเพิ่มผู้จัดจำหน่าย", "อาจสร้างผู้จัดจำหน่ายแล้ว โปรดตรวจสอบรายชื่อก่อนลองอีกครั้ง")]
-    [InlineData("th", HttpStatusCode.Conflict, "คำขอส่งคืนสถานะ 409 คำขอเพิ่มผู้จัดจำหน่ายขัดแย้งกับข้อมูลที่มีอยู่", "อาจสร้างผู้จัดจำหน่ายแล้ว โปรดตรวจสอบรายชื่อก่อนลองอีกครั้ง")]
-    [InlineData("th", HttpStatusCode.TooManyRequests, "คำขอส่งคืนสถานะ 429 เซิร์ฟเวอร์กำลังจำกัดจำนวนคำขอ", "อาจสร้างผู้จัดจำหน่ายแล้ว โปรดตรวจสอบรายชื่อก่อนลองอีกครั้ง")]
-    [InlineData("th", HttpStatusCode.InternalServerError, "คำขอส่งคืนสถานะ 500", "อาจสร้างผู้จัดจำหน่ายแล้ว โปรดตรวจสอบรายชื่อก่อนลองอีกครั้ง")]
+    [InlineData("th", HttpStatusCode.Forbidden, "คำขอส่งคืนสถานะ 403 เซิร์ฟเวอร์ปฏิเสธคำขอเพิ่มผู้ขาย", "ระบบอาจเพิ่มผู้ขายแล้ว โปรดตรวจสอบรายชื่อผู้ขายก่อนลองอีกครั้ง")]
+    [InlineData("th", HttpStatusCode.Conflict, "คำขอส่งคืนสถานะ 409 ข้อมูลผู้ขายที่ต้องการเพิ่มขัดแย้งกับข้อมูลที่มีอยู่", "ระบบอาจเพิ่มผู้ขายแล้ว โปรดตรวจสอบรายชื่อผู้ขายก่อนลองอีกครั้ง")]
+    [InlineData("th", HttpStatusCode.TooManyRequests, "คำขอส่งคืนสถานะ 429 เซิร์ฟเวอร์กำลังจำกัดจำนวนคำขอ", "ระบบอาจเพิ่มผู้ขายแล้ว โปรดตรวจสอบรายชื่อผู้ขายก่อนลองอีกครั้ง")]
+    [InlineData("th", HttpStatusCode.InternalServerError, "คำขอส่งคืนสถานะ 500", "ระบบอาจเพิ่มผู้ขายแล้ว โปรดตรวจสอบรายชื่อผู้ขายก่อนลองอีกครั้ง")]
     public async Task UncertainStatusRendersNeutralLocalizedMessage(string culture, HttpStatusCode status, string expected, string warning)
     {
         var previousCulture = CultureInfo.CurrentCulture;
