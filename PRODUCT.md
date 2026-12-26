@@ -12,7 +12,7 @@ MALIEV employees who manage customers, quotations, orders, production, purchasin
 
 ## Product Purpose
 
-Legacy.Maliev.Intranet is the employee CRM and ERP workspace migrated from the legacy MALIEV intranet to a .NET 10 standalone Blazor WebAssembly client and same-origin ASP.NET Core BFF. Migration succeeds when employees can use their existing credentials and complete every legacy workflow without lost data, broken authorization, or behavioral regressions.
+Legacy.Maliev.Intranet is the employee CRM and ERP workspace migrated from the legacy MALIEV intranet to a .NET 11 standalone Blazor WebAssembly client and same-origin ASP.NET Core BFF. Migration succeeds when employees can use their existing credentials and complete every legacy workflow without lost data, broken authorization, or behavioral regressions.
 
 ## Operating Context
 
@@ -20,16 +20,16 @@ Employees scan queues, search business records, create quotations and orders, re
 
 ## Capabilities and Constraints
 
-- Preserve the legacy route, authorization, DTO, API, database, and session contracts while adopting .NET 10 and Blazor WASM.
+- Preserve the legacy route, authorization, DTO, API, database, and session contracts while adopting .NET 11 and Blazor WASM.
 - The browser communicates through the same-origin BFF; credentials, refresh tokens, and service secrets never enter WebAssembly.
 - Server-side authorization is required for every protected BFF and service operation; cookie-authenticated writes retain CSRF protection.
-- Existing PostgreSQL-migrated production data remains the source for parity validation. UI work must not invent records or operational capabilities that are not backed by legacy-owned services.
+- Verify parity with the legacy source contracts and isolated synthetic fixtures. Keep production data out of migration tests. Only show business records and operations supplied by the authorized service.
 - English and Thai are first-class locales. Thai must read naturally and professionally rather than as literal machine translation.
 - Accessibility, keyboard operation, responsive behavior, loading, empty, degraded, and error states are required across all pages.
 
 ## Brand Commitments
 
-Use the MALIEV wordmark and restrained blue, white, ink, and status colors. The interface is an operations workspace: dense, calm, precise, and legible. Typography uses Inter for Latin text, Noto Sans Thai for Thai text, and sans-serif as the final fallback.
+Use the MALIEV wordmark and restrained blue, white, ink, and status colors. The interface is an operations workspace: dense, calm, precise, and legible. Use the self-hosted typefaces documented in [DESIGN.md](DESIGN.md). Verify both Thai and Latin labels at narrow widths.
 
 ## Evidence on Hand
 

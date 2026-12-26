@@ -12,13 +12,13 @@ Operate. Scanability, task completion, permission clarity, and truthful system s
 
 ## Typography
 
-Use the self-hosted `IBM Plex Sans Thai, sans-serif` family everywhere except actual code or machine identifiers. Maintain an obvious hierarchy without eyebrow labels: page titles, section titles, body, metadata, and tabular data. Keep body copy readable and controls large enough for touch. The shared semantic layer follows the shadcn neutral token contract for surfaces, foregrounds, borders, focus rings, radius, and density; MALIEV identity remains in the wordmark and content, not one-off control styling.
+The WebAssembly shell currently preloads self-hosted Geist Sans and Noto Sans Thai through the retained package. Both runtime hosts also ship IBM Plex Sans Thai. Validate Thai glyphs and line breaks when moving typography into the application. Reserve monospace for code and machine identifiers. Maintain an obvious hierarchy without eyebrow labels: page titles, section titles, body, metadata, and tabular data. Keep body copy readable and controls large enough for touch. Use the app-owned `--workspace-*` tokens in `design-tokens.css` for new controls. Keep package-specific aliases available to pending routes.
 
 ## Color
 
 - Canvas: warm white to pale neutral.
 - Navigation and panels: white.
-- Primary interaction: shadcn neutral primary/foreground pairs.
+- Pair `--workspace-action` with `--workspace-on-action` and retain a visible `--workspace-focus` indicator.
 - Primary text: neutral ink/foreground.
 - Secondary text: neutral muted-foreground with WCAG AA contrast.
 - Status colors: green success, amber warning, red failure, blue informational; always pair color with text or icon meaning.
