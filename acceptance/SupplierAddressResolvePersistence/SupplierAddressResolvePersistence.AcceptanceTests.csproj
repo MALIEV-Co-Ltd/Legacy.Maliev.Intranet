@@ -20,6 +20,8 @@
     <ProjectReference Include="$(MalievWorkspaceRoot)/Legacy.Maliev.ProcurementService/Legacy.Maliev.ProcurementService.Api/Legacy.Maliev.ProcurementService.Api.csproj" Aliases="ProcurementApi" />
     <ProjectReference Include="$(MalievWorkspaceRoot)/Legacy.Maliev.ProcurementService/Legacy.Maliev.ProcurementService.Data/Legacy.Maliev.ProcurementService.Data.csproj" />
     <Compile Include="../SupplierCatalogPersistence/SupplierBackends.cs" Link="SupplierBackends.cs" />
+    <Compile Include="../SupplierCatalogPersistence/SupplierJoinGraph.cs" Link="SupplierJoinGraph.cs" />
+    <Compile Include="../SupplierCatalogPersistence/SupplierJoinGraphTests.cs" Link="SupplierJoinGraphTests.cs" />
     <Compile Include="../SupplierCatalogPersistence/SupplierResourceScope.cs" Link="SupplierResourceScope.cs" />
     <Compile Include="../SupplierCatalogPersistence/SupplierResourceControls.cs" Link="SupplierResourceControls.cs" />
   </ItemGroup>

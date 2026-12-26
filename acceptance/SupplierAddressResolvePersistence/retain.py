@@ -27,10 +27,10 @@ ZERO_COUNTERS = ("error", "failed", "timeout", "aborted", "inconclusive", "passe
                  "notRunnable", "notExecuted", "disconnected", "warning", "completed", "inProgress", "pending")
 OUTCOMES = {"Passed", "Failed", "NotExecuted", "Aborted", "Timeout", "Error", "Inconclusive", "NotRunnable"}
 PINS = {
-    "Legacy.Maliev.CatalogService": "3f426723743570a6c20d2c014499445abb0774e1",
-    "Legacy.Maliev.ProcurementService": "614a157ab5c8739c144554797a387c45990ba7fe",
+    "Legacy.Maliev.CatalogService": "f083e26ccaf74816041b298bd0e260ccc3c253f1",
+    "Legacy.Maliev.ProcurementService": "4ec8614b540b14de3e898cb52439585940a15a8b",
     "Legacy.Maliev.ServiceDefaults": "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0",
-    "Legacy.Maliev.CompatibilityContracts": "99529ad665503b227184c0baa946ad4e62db978a",
+    "Legacy.Maliev.CompatibilityContracts": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
 }
 
 def revision(path):

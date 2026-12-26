@@ -28,6 +28,7 @@ internal sealed class SupplierBackends
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOCKER_HOST"))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOCKER_CONTEXT")))
             throw new InvalidOperationException("Only the admitted disposable hosted local Docker socket is supported.");
+        SupplierJoinGraph.Verify();
         this.owner = owner;
         owner.BindBackend("postgres-and-redis", run, () => resources.Where(resource => resource.Id is not null).Select(resource => resource.Id!).Order().ToArray());
         docker = new DockerClientConfiguration(new Uri("unix:///var/run/docker.sock")).CreateClient();
