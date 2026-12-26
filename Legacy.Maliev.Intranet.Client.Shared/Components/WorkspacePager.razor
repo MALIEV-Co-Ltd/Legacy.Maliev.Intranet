@@ -1,0 +1,46 @@
+@using System.Globalization
+@inject IStringLocalizer<OperationalDataTableResources> Text
+
+<nav class="workspace-pager" aria-label="@Label">
+    <label>
+        @Text["RowsPerPage"]
+        <select value="@PageSize" @onchange="ChangeSizeAsync">
+            @foreach (var size in PageSizeOptions.Append(PageSize).Distinct().Order())
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+    <span aria-live="polite" aria-atomic="true" hidden="@Pending">@Text["PageSummary", PageIndex, PageCount]</span>
+    <div class="page-buttons">
+        <WorkspaceButton AriaLabel="@Text["First"]" Disabled="@(PageIndex <= 1)" OnClick="@(() => IndexChanged.InvokeAsync(1))">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M5 4v12M15 5l-5 5 5 5" /></svg>
+        </WorkspaceButton>
+        <WorkspaceButton AriaLabel="@Text["Previous"]" Disabled="@(PageIndex <= 1)" OnClick="@(() => IndexChanged.InvokeAsync(PageIndex - 1))">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M12 5l-5 5 5 5" /></svg>
+        </WorkspaceButton>
+        <WorkspaceButton AriaLabel="@Text["Next"]" Disabled="@(PageIndex >= PageCount)" OnClick="@(() => IndexChanged.InvokeAsync(PageIndex + 1))">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M8 5l5 5-5 5" /></svg>
+        </WorkspaceButton>
+        <WorkspaceButton AriaLabel="@Text["Last"]" Disabled="@(PageIndex >= PageCount)" OnClick="@(() => IndexChanged.InvokeAsync(PageCount))">
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18"><path d="M15 4v12M5 5l5 5-5 5" /></svg>
+        </WorkspaceButton>
+    </div>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public int PageIndex { get; set; }
+    [Parameter] public bool Pending { get; set; }
+    [Parameter, EditorRequired] public int PageCount { get; set; }
+    [Parameter, EditorRequired] public int PageSize { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<int> PageSizeOptions { get; set; } = [];
+    [Parameter, EditorRequired] public EventCallback<int> IndexChanged { get; set; }
+    [Parameter, EditorRequired] public EventCallback<int> SizeChanged { get; set; }
+
+    private Task ChangeSizeAsync(ChangeEventArgs args) =>
+        int.TryParse(args.Value?.ToString(), CultureInfo.InvariantCulture, out var size) &&
+        size != PageSize && PageSizeOptions.Contains(size)
+            ? SizeChanged.InvokeAsync(size)
+            : Task.CompletedTask;
+}

@@ -1,0 +1,13 @@
+<span class="status-badge" data-tone="@Tone">@Text</span>
+
+@code {
+    public enum ToneKind
+    {
+        Neutral,
+        Warning,
+        Danger,
+    }
+
+    [Parameter, EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public ToneKind Tone { get; set; }
+}

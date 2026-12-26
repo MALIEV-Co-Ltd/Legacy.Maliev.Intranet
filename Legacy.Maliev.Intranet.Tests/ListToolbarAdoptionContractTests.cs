@@ -28,8 +28,17 @@ public sealed class ListToolbarAdoptionContractTests
     {
         var source = File.ReadAllText(Path.Combine(FindRepositoryRoot(), project, relativePage));
 
-        Assert.Contains("<OperationalDataTable", source, StringComparison.Ordinal);
-        Assert.Contains("ShadcnDataTableRequest", source, StringComparison.Ordinal);
+        if (project == "Legacy.Maliev.Intranet.Client.Features.Diagnostics")
+        {
+            Assert.Contains("<WorkspaceGrid", source, StringComparison.Ordinal);
+            Assert.Contains("WorkspaceGridQuery", source, StringComparison.Ordinal);
+            Assert.Contains("RequestChanged=\"NavigateAsync\"", source, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains("<OperationalDataTable", source, StringComparison.Ordinal);
+            Assert.Contains("ShadcnDataTableRequest", source, StringComparison.Ordinal);
+        }
         Assert.Contains("LatestRequestGate", source, StringComparison.Ordinal);
         Assert.Contains("lease.CancellationToken", source, StringComparison.Ordinal);
         Assert.True(

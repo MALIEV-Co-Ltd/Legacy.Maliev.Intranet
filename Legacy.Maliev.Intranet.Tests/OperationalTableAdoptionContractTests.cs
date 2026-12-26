@@ -23,28 +23,38 @@ public sealed class OperationalTableAdoptionContractTests
     {
         var source = Read(relativePath);
 
-        Assert.Contains($"<OperationalDataTable TItem=\"{itemType}\"", source, StringComparison.Ordinal);
+        if (relativePath == "Legacy.Maliev.Intranet.Client.Features.Diagnostics/Pages/ErrorReport.razor")
+        {
+            Assert.Null(detailRoute);
+            Assert.Contains($"<WorkspaceGrid TItem=\"{itemType}\"", source, StringComparison.Ordinal);
+            Assert.Contains("WorkspaceGridColumn", source, StringComparison.Ordinal);
+            Assert.Contains("WorkspaceGridQuery", source, StringComparison.Ordinal);
+            Assert.Contains("Query=\"@Query\"", source, StringComparison.Ordinal);
+            Assert.Contains("RequestChanged=\"NavigateAsync\"", source, StringComparison.Ordinal);
+            Assert.Contains("PageCount=", source, StringComparison.Ordinal);
+            Assert.Contains("ExpandLabel=", source, StringComparison.Ordinal);
+            Assert.Contains("CollapseLabel=", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("DetailHref", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("Shadcn", source, StringComparison.Ordinal);
+        }
+        else
+        {
+            Assert.Contains($"<OperationalDataTable TItem=\"{itemType}\"", source, StringComparison.Ordinal);
+            Assert.Contains("State=\"@dataTableState\"", source, StringComparison.Ordinal);
+            Assert.Contains("StateChanged=\"HandleDataTableStateChangedAsync\"", source, StringComparison.Ordinal);
+            Assert.Contains("RequestChanged=\"HandleDataTableRequestAsync\"", source, StringComparison.Ordinal);
+            Assert.Contains("ShadcnDataTableState", source, StringComparison.Ordinal);
+            Assert.Contains("ShadcnDataTableColumn", source, StringComparison.Ordinal);
+            Assert.NotNull(detailRoute);
+            Assert.Contains(detailRoute, source, StringComparison.Ordinal);
+        }
         Assert.Contains("Columns=\"@Columns\"", source, StringComparison.Ordinal);
-        Assert.Contains("State=\"@dataTableState\"", source, StringComparison.Ordinal);
-        Assert.Contains("StateChanged=\"HandleDataTableStateChangedAsync\"", source, StringComparison.Ordinal);
-        Assert.Contains("RequestChanged=\"HandleDataTableRequestAsync\"", source, StringComparison.Ordinal);
         Assert.Contains("TotalCount=", source, StringComparison.Ordinal);
         Assert.Contains("RowKey=", source, StringComparison.Ordinal);
-        Assert.Contains("ShadcnDataTableState", source, StringComparison.Ordinal);
-        Assert.Contains("ShadcnDataTableColumn", source, StringComparison.Ordinal);
         Assert.Contains("<QuickViewContent", source, StringComparison.Ordinal);
         Assert.DoesNotContain("Filterable = true", source, StringComparison.Ordinal);
         Assert.DoesNotContain("<OperationalTable ", source, StringComparison.Ordinal);
         Assert.DoesNotContain("<ListToolbar ", source, StringComparison.Ordinal);
-
-        if (detailRoute is null)
-        {
-            Assert.Contains("DetailHref=\"@(_ => null)\"", source, StringComparison.Ordinal);
-        }
-        else
-        {
-            Assert.Contains(detailRoute, source, StringComparison.Ordinal);
-        }
     }
 
     [Fact]

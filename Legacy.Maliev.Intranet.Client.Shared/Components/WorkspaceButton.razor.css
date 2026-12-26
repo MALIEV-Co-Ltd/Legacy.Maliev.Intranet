@@ -1,0 +1,48 @@
+.workspace-button {
+    min-block-size: var(--workspace-target);
+    min-inline-size: var(--workspace-target);
+    max-inline-size: 100%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: .375rem;
+    padding: .5rem .8rem;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+    color: var(--workspace-ink);
+    background: var(--workspace-surface);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.quiet {
+    border-color: transparent;
+    background: transparent;
+    padding-inline: .5rem;
+}
+
+.workspace-button:is(:hover, [aria-expanded="true"]):not(:disabled) {
+    color: var(--workspace-action);
+    border-color: currentColor;
+}
+
+.workspace-button:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+.workspace-button:disabled {
+    color: var(--workspace-muted);
+    cursor: default;
+    opacity: .65;
+}
+
+@media (forced-colors: active) {
+    .workspace-button {
+        border-color: ButtonText;
+    }
+}

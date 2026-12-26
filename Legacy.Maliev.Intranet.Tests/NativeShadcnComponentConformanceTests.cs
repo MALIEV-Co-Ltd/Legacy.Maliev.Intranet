@@ -67,6 +67,9 @@ public sealed partial class NativeShadcnComponentConformanceTests
         List<string> owned = path.Replace('\\', '/') switch
         {
             "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceSearchInput.razor" => ["<input"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceButton.razor" => ["<button"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor" => ["<select"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor" => ["<input", "<table"],
             _ => [],
         };
         return NativeInteractiveElement().Matches(source)

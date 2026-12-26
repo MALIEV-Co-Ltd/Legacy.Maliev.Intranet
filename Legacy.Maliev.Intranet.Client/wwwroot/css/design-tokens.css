@@ -120,7 +120,8 @@
     --workspace-action-hover: #103a9d;
     --workspace-on-action: #fff;
     --workspace-focus: #1858dd;
-    --workspace-warning: #b14919;
+    --workspace-warning: #993a0d;
+    --workspace-danger: #ad1d32;
     --workspace-radius: .5rem;
     --workspace-target: max(44px, 2.75rem);
 }
@@ -135,4 +136,5 @@
     --workspace-on-action: #102447;
     --workspace-focus: #a5c6ff;
     --workspace-warning: #ffb489;
+    --workspace-danger: #ffadba;
 }
