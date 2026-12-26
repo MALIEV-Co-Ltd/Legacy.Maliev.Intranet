@@ -1,0 +1,69 @@
+{
+  "materials": {
+    "localSource": "b21131a4a787234f36dbf019cddf99c75981947d",
+    "localTree": "ffc5b8d56f1f2a675057f83078896e717d78d5ab",
+    "reportSha256": "0cb4878135220f28b7fb064ee7b9c6fdd66f80a1649a86ba8908bb1263a1dead",
+    "publishedManifestSha256": "d7df52bf80465f43ce6635012d8661e97e86282306822dc5c2d30f412839579b",
+    "browserReportSha256": "57fcd0ca3a271a3dcaf1624ff378992fbb4d167a3176f8dda95370984290ea5f",
+    "images": [
+      {
+        "fileName": "create-validation-320.jpg",
+        "sha256": "bc2a533c51e826ad05a6166871830ce8aa42cdf88db85ea0e08544445f91eb54"
+      },
+      {
+        "fileName": "detail-density-320.jpg",
+        "sha256": "fc65966228ca12ebc5737adc69d44eb9704dcd051768fc31353c69d13485a684"
+      },
+      {
+        "fileName": "detail-associations-768.jpg",
+        "sha256": "60c779995d7013b3b7269827275b9d4074bcd333142f0d332e842fc90d5fe4d9"
+      },
+      {
+        "fileName": "forbidden-390.jpg",
+        "sha256": "49112c448c4344aa4098daea97b204bab591fb657b73f2898e6c636e77c15f18"
+      }
+    ]
+  },
+  "recovery": {
+    "localSource": "58aee1f8442eb6205ba14282cda7bd0b7d52799d",
+    "localTree": "a4d0de075b6e855ad8daf8e9d483bc06c425d3df",
+    "reportSha256": "07093aa82336836018c1d412b073787c49e7ceb71531ae824f6477ad9e7b9405",
+    "publishedManifestSha256": "a3aa4d301cf88fa130c806cbaf61b9751aa7cf28600fd3e8add8674cc6e9ac3f",
+    "browserReportSha256": "06c1aefe92f62a0289517cc6504d84086422f4aa67e8bb1658c21538b6bed4b9",
+    "images": [
+      {
+        "fileName": "ForgotPassword-320.jpg",
+        "sha256": "90ce8dd66d71483fcdadad1aff17f1318748867cd8a1eb674438e013a5c98164"
+      },
+      {
+        "fileName": "EmailConfirmation-320.jpg",
+        "sha256": "d8dfb01439bb155bfeae51058ba1c65edbf1f8bcd37c20757fbdc1fbca7e92bf"
+      },
+      {
+        "fileName": "ResendConfirmation-768.jpg",
+        "sha256": "e4f7f93269cf6d4ce0637a54df3abebe3d64f50208d025f79fb7827e57f63464"
+      }
+    ]
+  },
+  "suppliers": {
+    "localSource": "18ad5fc581acb1a773d885c0b87d52dc300974d1",
+    "localTree": "920615206cbae112ccf286136d87773d559d230c",
+    "reportSha256": "9f005d6142d5430dfbe60b6e4245d0b92bdfc0983be15e29b2d42586c7e53842",
+    "publishedManifestSha256": "d1467bf86fcd822edeb51c465203c547fa65d227b71e3ef2e4137c8c7a221d1a",
+    "browserReportSha256": "fbdec24ed61c6179ee12c2e658f3f3696d28da22542efa04e1fad4bbfc9800ca",
+    "images": [
+      {
+        "fileName": "street-375.jpg",
+        "sha256": "c91b303deafac3199d4095e568729f7628e024c483ad6a08341d7bfa0d3dce5a"
+      },
+      {
+        "fileName": "error-320.jpg",
+        "sha256": "d7058c801fb1e8e225f9ab7c6f312e36c199e167a49131b18ee223ff67713afb"
+      },
+      {
+        "fileName": "street-1280.jpg",
+        "sha256": "a48661ee451cdce9e188332081199f8f7b7f39d8cfba220c084c3f3f53666277"
+      }
+    ]
+  }
+}
