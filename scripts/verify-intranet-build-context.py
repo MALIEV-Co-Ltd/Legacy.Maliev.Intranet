@@ -347,9 +347,20 @@ class DockerOwner:
             return False
         if startup:
             address = socket.lstat()
-            self.state["socket"] = [address.st_dev, address.st_ino]
-        code, output = self.invoke(["info", "--format", "{{.ID}}|{{.DockerRootDir}}|{{json .SecurityOptions}}"],
-                                   timeout=5)
+            observed = [address.st_dev, address.st_ino]
+            if self.state.setdefault("socket", observed) != observed:
+                raise ValueError("private_socket_changed")
+        try:
+            code, output = self.invoke(["info", "--format", "{{.ID}}|{{.DockerRootDir}}|{{json .SecurityOptions}}"],
+                                       timeout=5)
+        except subprocess.TimeoutExpired:
+            # The socket can appear before the engine is ready. The CLI has
+            # been reaped by native(). Only the bounded startup loop may retry.
+            if not startup:
+                raise
+            self.state["startupProbeTimeouts"] = self.state.get("startupProbeTimeouts", 0) + 1
+            self.save()
+            return False
         if code:
             return False
         engine = self.engine_identity(output)
@@ -744,6 +755,12 @@ def run(root, evidence, lane="context", cleanup_only=False):
         receipt["status"] = "cancelled" if isinstance(exc, KeyboardInterrupt) else "failed"
         if isinstance(exc, ValueError) and re.fullmatch("[a-z0-9_]{1,64}", str(exc)):
             receipt["failure"] = str(exc)
+        elif isinstance(exc, subprocess.TimeoutExpired):
+            receipt["failure"] = "native_timeout"
+        elif isinstance(exc, OSError):
+            receipt["failure"] = "native_io_error"
+        elif isinstance(exc, (ValueError, TypeError)):
+            receipt["failure"] = "invalid_native_response"
         raise
     finally:
         try:

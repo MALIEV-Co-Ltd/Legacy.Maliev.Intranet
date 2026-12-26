@@ -3,6 +3,8 @@ import importlib.util
 import io
 import json
 import os
+import socket
+import subprocess
 from pathlib import Path
 import tarfile
 import tempfile
@@ -318,6 +320,45 @@ class DockerOwnershipTests(unittest.TestCase):
         native.assert_not_called()
         self.assertTrue(self.owner.private.exists())
 
+    def private_endpoint(self):
+        endpoint = self.owner.private / "run/docker.sock"
+        endpoint.parent.mkdir(exist_ok=True)
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.addCleanup(listener.close)
+        listener.bind(str(endpoint))
+        self.owner.state.update(pid=os.getpid(), birth=admission.process_birth(os.getpid()))
+        return endpoint
+
+    def test_slow_startup_probe_still_requires_a_verified_engine(self):
+        self.private_endpoint()
+        info = f'fixture-001|{self.owner.private / "data"}|["name=rootless"]'.encode()
+        self.owner.invoke = mock.Mock(side_effect=[subprocess.TimeoutExpired(["docker", "info"], 5),
+                                                   (0, info)])
+        self.assertFalse(self.owner.check_engine(startup=True))
+        self.assertNotIn("engineId", self.owner.state)
+        self.assertNotIn("emptyBuilderVerified", self.owner.state)
+        self.assertEqual(1, self.read()["startupProbeTimeouts"])
+        self.assertTrue(self.owner.check_engine(startup=True))
+        self.assertEqual("fixture-001", self.read()["engineId"])
+        self.assertNotIn("emptyBuilderVerified", self.read())
+
+    def test_startup_probe_never_rebinds_to_a_replacement_socket(self):
+        endpoint = self.private_endpoint()
+        self.owner.invoke = mock.Mock(return_value=(1, b"unavailable"))
+        self.assertFalse(self.owner.check_engine(startup=True))
+        endpoint.rename(endpoint.with_suffix(".original"))
+        self.private_endpoint()
+        with self.assertRaisesRegex(ValueError, "private_socket_changed"):
+            self.owner.check_engine(startup=True)
+        self.owner.invoke.assert_called_once()
+
+    def test_cleanup_probe_timeout_is_not_readiness(self):
+        self.private_endpoint()
+        self.owner.invoke = mock.Mock(side_effect=subprocess.TimeoutExpired(["docker", "info"], 5))
+        with self.assertRaises(subprocess.TimeoutExpired):
+            self.owner.check_engine()
+        self.assertFalse(self.owner.state["resourcesRemoved"])
+
     def test_changed_private_socket_blocks_client_before_docker(self):
         endpoint = self.owner.private / "run/docker.sock"
         endpoint.parent.mkdir()
@@ -536,6 +577,8 @@ class AdmissionLifecycleTests(unittest.TestCase):
                     admission.run(ROOT, self.evidence, "restore")
                 cleanup.assert_called_once()
                 self.assertEqual("cancelled" if index == 0 else "failed", self.read()["status"])
+                if index == 1:
+                    self.assertEqual("native_timeout", self.read()["failure"])
                 self.assertFalse(self.read()["ownedDockerResourcesCleaned"])
                 self.evidence.rename(self.runner / f"retained-{index}")
 
