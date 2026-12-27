@@ -1,0 +1,202 @@
+{
+  "dashboard": {
+    "synthetic": true,
+    "sourceTree": "c58160aca0ca322a78b0a2a9e51a92ab0c0d6d90",
+    "localReceipt": "691637664f0604187dd4fd49c1ffe6ba976beed42aed0713a56ef6b1189ceae4",
+    "publishedManifest": "e5bc9014464f35d7afe22354c542ee8905e6560f4e508146d79717b5a3bb2c19",
+    "browserMeasurements": "2a23a3d18208719eefc77e22fa9c22988fe9d2f6915fa0b784795b54527e13d0",
+    "scenarios": 12,
+    "captures": 36,
+    "selected": {
+      "th-TH-dark-390-initial.jpg": "54e338def745b69bfb033233595c2c35855c4325ea26288b5e333e5c99d83417",
+      "th-TH-dark-390-customers.jpg": "cc8b5001f3d876c7690c95a18913181a09753d1934d158df84b4633193c1560d",
+      "th-TH-dark-320-decisions.jpg": "033069ce5c633930163a0d6fd6daa82d510ac348df783c91e1151eb81ad76f42",
+      "en-TH-dark-820-initial.jpg": "cb57714a1880214916b474656e0a2c652936d700c1f3bfc1406b3fe2aa2316c1",
+      "th-TH-dark-1024-initial.jpg": "58e24204c3497688bb1eeed69f75c3fef273c1d5530a3f4a2c17c372bef9adf0",
+      "en-TH-dark-1025-initial.jpg": "8b661523f10aec74d5d5012e0330ac79811989ba2c294388c916bd8f33f9c3e5"
+    },
+    "localSourceCommit": "2f0a4a2511eaa4c87d11567b79464875a0d25aff",
+    "checks": {
+      "focused": 62,
+      "browser": 2
+    },
+    "layouts": [
+      {
+        "pixels": 390,
+        "culture": "th-TH",
+        "theme": "dark",
+        "scrollWidth": 390,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1440,
+        "culture": "en-TH",
+        "theme": "light",
+        "scrollWidth": 1440,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 320,
+        "culture": "th-TH",
+        "theme": "dark",
+        "scrollWidth": 320,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1025,
+        "culture": "en-TH",
+        "theme": "dark",
+        "scrollWidth": 1025,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1180,
+        "culture": "en-TH",
+        "theme": "light",
+        "scrollWidth": 1180,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1440,
+        "culture": "th-TH",
+        "theme": "dark",
+        "scrollWidth": 1440,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 820,
+        "culture": "en-TH",
+        "theme": "dark",
+        "scrollWidth": 820,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 320,
+        "culture": "en-TH",
+        "theme": "dark",
+        "scrollWidth": 320,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 768,
+        "culture": "th-TH",
+        "theme": "light",
+        "scrollWidth": 768,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1024,
+        "culture": "th-TH",
+        "theme": "dark",
+        "scrollWidth": 1024,
+        "tables": 4,
+        "fields": 21,
+        "compact": true,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1280,
+        "culture": "en-TH",
+        "theme": "dark",
+        "scrollWidth": 1280,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      },
+      {
+        "pixels": 1366,
+        "culture": "th-TH",
+        "theme": "light",
+        "scrollWidth": 1366,
+        "tables": 4,
+        "fields": 21,
+        "compact": false,
+        "touch": true,
+        "overflow": 0,
+        "errors": 0,
+        "unexpectedRequests": 0
+      }
+    ]
+  },
+  "signin": {
+    "synthetic": true,
+    "sourceTree": "6e950e46060a0cd9fc365a5735eadd9df1b1123f",
+    "localReceipt": "b7dcc8c64c8721e486dcd75acd546cd9455e36673c1cf580046592cbe0635d81",
+    "publishedManifest": "989ef17aa8b2f8acce2f54121baf0ecee3d2b4e8950a4c4d39090fbb078a7cf1",
+    "browserMeasurements": "35fff72ecf4c78a642b1d24c716fb904e23eca7049e786ee2dee36662a3f7e68",
+    "scenarios": 6,
+    "captures": 12,
+    "selected": {
+      "th-TH-dark-390-email.jpg": "c7235a4e03dd07bda2084e8fbaf858f9b0a728212dac9b0c8e55bc5cd5ccdd0a"
+    },
+    "localSourceCommit": "da637cd2af2ded6e29e15c4907e33e9853087447",
+    "checks": {
+      "focused": 159,
+      "browser": 9,
+      "publishedBrowser": 6
+    },
+    "commitTree": "14f367d9467de8982fa3257e67f05fb48e45dd8d",
+    "captureDifference": "Legacy.Maliev.Intranet.BrowserTests/OperationalShellBrowserTests.cs"
+  }
+}
