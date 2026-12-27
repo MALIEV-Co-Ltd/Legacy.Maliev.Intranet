@@ -19,8 +19,7 @@ public sealed partial class NativeShadcnComponentConformanceTests
             .Select(result => new
             {
                 result.Path,
-                Matches = NativeInteractiveElement().Matches(result.Source)
-                    .Select(match => match.Value)
+                Matches = UnownedControls(result.Path, result.Source)
                     .Concat(result.Source.Contains("<ShadcnNativeSelect", StringComparison.Ordinal)
                         ? ["<ShadcnNativeSelect"]
                         : [])
@@ -60,6 +59,25 @@ public sealed partial class NativeShadcnComponentConformanceTests
             .ToArray();
 
         Assert.True(violations.Length == 0, $"Core migration files still contain Mud components: {string.Join(", ", violations)}");
+    }
+
+    private static IEnumerable<string> UnownedControls(string path, string source)
+    {
+        // A reviewed primitive owns only the listed native elements, once each.
+        List<string> owned = path.Replace('\\', '/') switch
+        {
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceSearchInput.razor" => ["<input"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceButton.razor" => ["<button"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceCheckbox.razor" => ["<input"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceSelect.razor" => ["<select"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceTextarea.razor" => ["<textarea"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspacePager.razor" => ["<select"],
+            "Legacy.Maliev.Intranet.Client.Shared/Components/WorkspaceGrid.razor" => ["<input", "<table"],
+            _ => [],
+        };
+        return NativeInteractiveElement().Matches(source)
+            .Select(match => match.Value)
+            .Where(tag => !owned.Remove(tag));
     }
 
     [GeneratedRegex(@"<\s*(?:form|input|select|textarea|button|details|summary|table)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

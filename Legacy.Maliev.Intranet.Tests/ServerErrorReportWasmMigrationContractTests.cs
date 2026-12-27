@@ -24,8 +24,11 @@ public sealed class ServerErrorReportWasmMigrationContractTests
         Assert.Contains("SupplyParameterFromQuery", page, StringComparison.Ordinal);
         Assert.Contains("LogTimestamp_Descending", page, StringComparison.Ordinal);
         Assert.Contains("Math.Clamp", page, StringComparison.Ordinal);
-        Assert.Contains("OperationalDataTable", page, StringComparison.Ordinal);
-        Assert.Contains("DetailHref=\"@(_ => null)\"", page, StringComparison.Ordinal);
+        Assert.Contains("<WorkspaceGrid TItem=\"DiagnosticEventItem\"", page, StringComparison.Ordinal);
+        Assert.Contains("RequestChanged=\"NavigateAsync\"", page, StringComparison.Ordinal);
+        Assert.Contains("<QuickViewContent", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("DetailHref", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Shadcn", page, StringComparison.Ordinal);
         Assert.DoesNotContain("/Server/ErrorReport/View", page, StringComparison.Ordinal);
         Assert.DoesNotContain("StackTrace", page, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Username", page, StringComparison.OrdinalIgnoreCase);

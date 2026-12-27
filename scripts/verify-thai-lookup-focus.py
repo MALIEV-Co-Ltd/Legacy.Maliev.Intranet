@@ -30,6 +30,9 @@ EXPECTED = {
         UNIT + "LookupComponentTests": {
             "NonThaiManualAddressDoesNotLaunchLookupRequests": 1,
             "UnavailableSearchKeepsManualEntryAndAccessibleStatus": 1,
+            "Search_MergesMatchingPagesAndRequiresDeliberateChoice": 1,
+            "ChangedDataset_DropsPriorCandidatesAndRequiresAnotherSearch": 1,
+            "CompanyTaxMode_ClearsTheOldQueryAndRequiresThirteenCharacters": 1,
         },
     },
     "lookup-browser.trx": {
@@ -38,6 +41,7 @@ EXPECTED = {
             "UnavailableCredenSearchLeavesManualCompanyFieldsEditable": 1,
             "CompanySelectionPreservesManualTaxAndUsesLocalRetrievalTime": 1,
             "PastedAddressRequiresCandidateReviewAndExplicitApply": 1,
+            "ThaiMobileTaxLookup_RequiresAnExplicitSelectionAndPreservesManualFields": 1,
         },
     },
     "lookup-bff.trx": {

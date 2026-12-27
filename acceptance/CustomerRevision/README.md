@@ -35,22 +35,20 @@ parity: browser BFF transport uses TestServer and server-side cookie jars.
 Production-derived data parity is not inferred. #197 remains open until a
 separately isolated exact-SHA AppHost/browser runtime gate is recorded.
 
-The project is outside the ordinary Intranet solution because it requires a
-sibling CustomerService and AuthService checkouts. PR validation checks out
-the audited producer SHAs and runs all three tests; ordinary solution builds do
-not need those repositories. For this #197 slice, use Intranet base
-`455b81ca`, CustomerService
-`cebf45e8e1eeb600d760a565f8b0970c7f434148`, and AuthService
-`f7079f133b1e607b8909636a5114ebccc73b27bc`. Prepare an isolated
-workspace root containing source copies of `Legacy.Maliev.CustomerService`,
-`Legacy.Maliev.AuthService`, `Legacy.Maliev.ServiceDefaults`, and
-`Legacy.Maliev.CompatibilityContracts` at the workflow-pinned SHAs.
-Build artifacts stay in those copies, not the canonical checkouts. Then run:
+The project runs outside the ordinary solution. Follow the
+[isolated historical build instructions](../JoinedProducerCompatibility/README.md)
+for this exact Intranet candidate. CustomerRevision uses the original Customer
+revision API, distinct from the later customer administration writer. The
+workflow checks out both historical producers and the shared dependencies,
+restores the audited graph and verifies the .NET 11 host before execution.
 
-```powershell
-dotnet build .\acceptance\CustomerRevision\CustomerRevision.AcceptanceTests.csproj -c Release -p:UseLocalMalievDependencies=true -p:MalievWorkspaceRoot='<isolated-workspace-root>'
-pwsh -NoProfile -File .\acceptance\CustomerRevision\bin\Release\net10.0\playwright.ps1 install chromium
-dotnet test .\acceptance\CustomerRevision\CustomerRevision.AcceptanceTests.csproj -c Release --no-build -p:UseLocalMalievDependencies=true -p:MalievWorkspaceRoot='<isolated-workspace-root>'
+Only in an authorized disposable runtime, after the pinned browser installer
+and executable checks in the validation workflow, run the already built tests
+from the same workspace.
+
+```bash
+dotnet test acceptance/CustomerRevision/CustomerRevision.AcceptanceTests.csproj \
+    --configuration Release --no-build --no-restore -p:UseLocalMalievDependencies=true
 ```
 
 Do not infer production-derived data parity or close #197 solely from these

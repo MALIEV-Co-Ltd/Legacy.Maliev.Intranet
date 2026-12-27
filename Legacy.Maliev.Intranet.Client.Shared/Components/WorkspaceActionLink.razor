@@ -1,0 +1,21 @@
+<a href="@Href" class="workspace-action-link">
+    @ChildContent
+    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M3 10h13m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.75"
+              stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrEmpty(Href) || Href[0] != '/' || Href.StartsWith("//", StringComparison.Ordinal) ||
+            Href.Contains('\\') || Href.Any(char.IsControl))
+        {
+            throw new ArgumentException("A workspace action requires a local path.", nameof(Href));
+        }
+    }
+}

@@ -1,0 +1,21 @@
+<div class="workspace-field">
+    @if (!HideLabel)
+    {
+        <label for="@Id">
+            @Label
+            @if (Required)
+            {
+                <span data-required="true" aria-hidden="true">*</span>
+            }
+        </label>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool HideLabel { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+}

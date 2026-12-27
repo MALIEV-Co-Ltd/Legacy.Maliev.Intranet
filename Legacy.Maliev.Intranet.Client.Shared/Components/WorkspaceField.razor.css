@@ -1,0 +1,55 @@
+.workspace-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .375rem;
+    min-inline-size: 0;
+    color: var(--workspace-ink);
+}
+
+.workspace-field label {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.workspace-field ::deep :is(input, textarea, select) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: var(--workspace-target);
+    padding-inline: .75rem;
+    color: inherit;
+    background: var(--workspace-surface);
+    border: 1px solid var(--workspace-muted);
+    border-radius: var(--workspace-radius);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.workspace-field ::deep textarea {
+    padding-block: .625rem;
+    resize: vertical;
+}
+
+.workspace-field ::deep input::placeholder {
+    color: var(--workspace-muted);
+    opacity: 1;
+}
+
+.workspace-field ::deep :is(input, textarea, select):focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+.workspace-field ::deep :is(input, textarea, select):disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.workspace-field ::deep .validation-message,
+.workspace-field [data-required] {
+    color: var(--workspace-danger);
+}
+
+.workspace-field ::deep .validation-message {
+    font-size: .875rem;
+}

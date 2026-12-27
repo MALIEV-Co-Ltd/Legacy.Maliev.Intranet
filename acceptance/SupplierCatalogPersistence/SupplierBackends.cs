@@ -1,10 +1,15 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Docker.DotNet;
 using Docker.DotNet.Models;
 using DotNet.Testcontainers.Configurations;
 using DotNet.Testcontainers.Containers;
+using Legacy.Maliev.CatalogService.Data;
+using Legacy.Maliev.Intranet.Contracts;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 
@@ -28,9 +33,46 @@ internal sealed class SupplierBackends
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOCKER_HOST"))
             || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DOCKER_CONTEXT")))
             throw new InvalidOperationException("Only the admitted disposable hosted local Docker socket is supported.");
+        SupplierJoinGraph.Verify();
         this.owner = owner;
         owner.BindBackend("postgres-and-redis", run, () => resources.Where(resource => resource.Id is not null).Select(resource => resource.Id!).Order().ToArray());
         docker = new DockerClientConfiguration(new Uri("unix:///var/run/docker.sock")).CreateClient();
+    }
+
+    // Only the PostgreSQL container acquired for this test can supply the database endpoint.
+    // A distinct database gives Catalog its own schema and keeps the Supplier schema untouched.
+    internal async Task<string> CreateCountryReferenceAsync(CancellationToken token)
+    {
+        var connection = new NpgsqlConnectionStringBuilder(Postgres.GetConnectionString())
+        {
+            Database = "supplier_catalog_country",
+            Pooling = false,
+        }.ConnectionString;
+        var options = new DbContextOptionsBuilder<CatalogCountryDbContext>().UseNpgsql(connection).Options;
+        await using var db = new CatalogCountryDbContext(options);
+        Assert.True(await db.Database.EnsureCreatedAsync(token), "Expected a new, empty Catalog country database.");
+        db.Countries.Add(new()
+        {
+            Id = 66,
+            Name = "Thailand",
+            Continent = "Asia",
+            CountryCode = "66",
+            Iso2 = "TH",
+            Iso3 = "THA",
+        });
+        Assert.Equal(1, await db.SaveChangesAsync(token));
+        return connection;
+    }
+
+    internal static async Task VerifyCountryReferenceAsync(HttpClient catalog, CancellationToken token)
+    {
+        using var response = await catalog.GetAsync("/Countries", token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var countries = await response.Content.ReadFromJsonAsync<EmployeeAdministrationCountry[]>(token);
+        Assert.NotNull(countries);
+        var country = Assert.Single(countries);
+        Assert.Equal(66, country.Id);
+        Assert.Equal("Thailand", country.Name);
     }
 
     internal async Task StartAsync(CancellationToken token)

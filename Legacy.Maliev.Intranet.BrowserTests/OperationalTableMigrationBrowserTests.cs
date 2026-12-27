@@ -443,10 +443,13 @@ public sealed class OperationalTableMigrationBrowserTests(
         var errors = CaptureErrors(page);
         await StubOperationalWaveBoundariesAsync(page);
         await page.GotoAsync(new Uri(server.BaseUri, route).AbsoluteUri);
-        await page.Locator("[data-slot='data-table']").First.WaitForAsync();
+        var diagnostics = route == "Server/ErrorReport";
+        var table = page.Locator(diagnostics ? ".workspace-grid table" : "[data-slot='data-table']").First;
+        await table.WaitForAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = expandName }).First.WaitForAsync();
 
         Assert.Equal("/Dashboard", await page.Locator("nav.page-breadcrumbs").GetByRole(AriaRole.Link).First.GetAttributeAsync("href"));
-        var actionLinks = page.Locator(".operational-data-table__actions a");
+        var actionLinks = page.Locator(diagnostics ? ".workspace-grid tbody a" : ".operational-data-table__actions a");
         if (detailHref is null)
         {
             Assert.Equal(0, await actionLinks.CountAsync());
@@ -464,23 +467,30 @@ public sealed class OperationalTableMigrationBrowserTests(
             Assert.Equal(
                 await page.EvaluateAsync<int>("() => document.documentElement.clientWidth"),
                 await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth"));
-            Assert.All(await page.Locator(".shadcn-data-table-frame .shadcn-table-container").AllAsync(), async table =>
-                Assert.Contains(await table.EvaluateAsync<string>("node => getComputedStyle(node).overflowX"), new[] { "auto", "scroll" }));
+            var containers = page.Locator(diagnostics ? ".workspace-grid .grid-scroll" : ".shadcn-data-table-frame .shadcn-table-container");
+            var targets = await containers.AllAsync();
+            Assert.NotEmpty(targets);
+            foreach (var container in targets)
+            {
+                Assert.Contains(await container.EvaluateAsync<string>("node => getComputedStyle(node).overflowX"), new[] { "auto", "scroll" });
+            }
             await AssertFocusDecorationIsNotClippedAsync(
-                page.Locator("[data-slot='data-table-filter']").First,
+                page.Locator(diagnostics ? ".workspace-grid input[type='search']" : "[data-slot='data-table-filter']").First,
                 $"{route} at {width}px");
             if (width <= 720)
             {
-                foreach (var action in await page.Locator(".operational-data-table__actions a, .operational-data-table__actions button").AllAsync())
+                var minimum = diagnostics ? 44 : 36;
+                var actions = page.Locator(diagnostics ? ".workspace-grid tbody button" : ".operational-data-table__actions a, .operational-data-table__actions button");
+                foreach (var action in await actions.AllAsync())
                 {
                     var size = await action.EvaluateAsync<JsonElement>("node => ({ width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height })");
-                    Assert.True(size.GetProperty("width").GetDouble() >= 36 && size.GetProperty("height").GetDouble() >= 36, size.ToString());
+                    Assert.True(size.GetProperty("width").GetDouble() >= minimum && size.GetProperty("height").GetDouble() >= minimum, size.ToString());
                 }
             }
         }
 
         await page.GetByRole(AriaRole.Button, new() { Name = expandName }).First.ClickAsync();
-        Assert.Equal(1, await page.Locator("[data-slot='popover-content']").CountAsync());
+        Assert.Equal(1, await page.Locator(diagnostics ? ".workspace-grid tbody dl" : "[data-slot='popover-content']").CountAsync());
         Assert.Empty(errors);
     }
 
@@ -497,10 +507,17 @@ public sealed class OperationalTableMigrationBrowserTests(
         var errors = CaptureErrors(page);
         await StubOperationalWaveBoundariesAsync(page);
         await page.GotoAsync(new Uri(server.BaseUri, "Server/ErrorReport").AbsoluteUri);
-        await page.Locator("[data-slot='data-table']").WaitForAsync();
-        await page.GetByRole(AriaRole.Button, new() { Name = "ขยายเหตุการณ์ 801" }).ClickAsync();
-        Assert.Equal(1, await page.Locator("[data-slot='popover-content']").CountAsync());
-        Assert.Equal(0, await page.Locator(".operational-data-table__actions a").CountAsync());
+        await page.GetByRole(AriaRole.Table, new() { Name = "ตารางเหตุขัดข้องล่าสุด" }).WaitForAsync();
+        var firstRow = page.Locator(".workspace-grid tbody tr").First;
+        Assert.True(await firstRow.EvaluateAsync<bool>("el => el.getBoundingClientRect().height < 72"));
+        Assert.Equal("Error", await firstRow.Locator("[data-column='level']").InnerTextAsync());
+        Assert.True(await firstRow.Locator("[data-column='path'] span").EvaluateAsync<bool>("el => el.scrollWidth > el.clientWidth"));
+        await page.GetByRole(AriaRole.Button, new() { Name = "ขยายเหตุการณ์ 801" }).TapAsync();
+        var details = page.Locator(".workspace-grid tbody dl");
+        Assert.Contains("/bff/operations/long-diagnostic-path", await details.InnerTextAsync(), StringComparison.Ordinal);
+        Assert.True(await details.EvaluateAsync<bool>("el => el.getBoundingClientRect().right <= innerWidth"));
+        Assert.Equal(1, await page.Locator(".workspace-grid tbody dl").CountAsync());
+        Assert.Equal(0, await page.Locator(".workspace-grid tbody a").CountAsync());
         Assert.Equal(await page.EvaluateAsync<int>("() => document.documentElement.clientWidth"), await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth"));
         Assert.Empty(errors);
     }
@@ -920,6 +937,16 @@ public sealed class OperationalTableMigrationBrowserTests(
         });
         var page = await context.NewPageAsync();
         var errors = CaptureErrors(page);
+        await page.RouteAsync("https://accounts.google.com/**", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/javascript",
+            Body = string.Empty,
+        }));
+        await page.RouteAsync("**/bff/suppliers/*-countries", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/json",
+            Body = JsonSerializer.Serialize(new[] { new { id = 66, name = "Thailand" } }),
+        }));
         await page.RouteAsync("**/bff/session", route => route.FulfillAsync(new()
         {
             Status = 200,
@@ -965,7 +992,11 @@ public sealed class OperationalTableMigrationBrowserTests(
         Assert.Equal("url", await page.Locator("#supplier-website").GetAttributeAsync("type"));
         Assert.Equal("email", await page.Locator("#supplier-email").GetAttributeAsync("type"));
         Assert.Equal("tel", await page.Locator("#supplier-mobile").GetAttributeAsync("type"));
-        Assert.Equal("number", await page.Locator("#supplier-country-id").GetAttributeAsync("type"));
+        var country = page.GetByRole(AriaRole.Combobox, new() { Name = "Country", Exact = true });
+        await Assertions.Expect(country).ToBeEnabledAsync();
+        await country.SelectOptionAsync("66");
+        await Assertions.Expect(country).ToHaveValueAsync("66");
+        Assert.Equal("Thailand", await country.Locator("option:checked").InnerTextAsync());
         Assert.Equal(
             await page.EvaluateAsync<int>("() => document.documentElement.clientWidth"),
             await page.EvaluateAsync<int>("() => document.documentElement.scrollWidth"));
@@ -973,6 +1004,7 @@ public sealed class OperationalTableMigrationBrowserTests(
         await page.GotoAsync(new Uri(server.BaseUri, "Suppliers/View?id=42").AbsoluteUri);
         await page.Locator("#supplier-edit-name").WaitForAsync();
         Assert.Equal("Thai Precision Supplier", await page.Locator("#supplier-edit-name").InputValueAsync());
+        await Assertions.Expect(page.Locator("#supplier-edit-country-id")).ToHaveValueAsync("66");
         var deleteTrigger = page.Locator("[data-slot='alert-dialog-trigger']");
         await deleteTrigger.ClickAsync();
         var dialog = page.GetByRole(AriaRole.Alertdialog);
@@ -1127,6 +1159,11 @@ public sealed class OperationalTableMigrationBrowserTests(
 
     private static async Task StubOperationalWaveBoundariesAsync(IPage page)
     {
+        await page.RouteAsync("https://accounts.google.com/gsi/client", route => route.FulfillAsync(new()
+        {
+            ContentType = "application/javascript",
+            Body = string.Empty,
+        }));
         var session = JsonSerializer.Serialize(new
         {
             isAuthenticated = true,

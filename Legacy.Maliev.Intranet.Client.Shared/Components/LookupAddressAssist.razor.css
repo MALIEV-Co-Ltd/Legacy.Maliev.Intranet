@@ -1,0 +1,27 @@
+.lookup-address-assist {
+    min-inline-size: 0;
+}
+
+.address-resolution {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .875rem;
+    margin-block: 1rem;
+    border-block-start: 1px solid var(--workspace-line);
+    padding-block-start: 1rem;
+}
+
+.address-resolution ::deep button {
+    justify-self: start;
+}
+
+.address-resolution p {
+    margin: 0;
+    color: var(--workspace-muted);
+    font-size: .875rem;
+}
+
+.address-resolution [role="alert"] {
+    color: var(--workspace-danger);
+    font-weight: 600;
+}

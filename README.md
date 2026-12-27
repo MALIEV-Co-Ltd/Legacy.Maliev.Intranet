@@ -1,14 +1,20 @@
 # Legacy.Maliev.Intranet
 
-Public .NET 10 migration target replacing the tightly coupled private legacy Intranet.
+The employee Intranet uses standalone Blazor WebAssembly and a same-origin ASP.NET Core BFF.
+This source candidate targets .NET 11. Issue [#332](https://github.com/MALIEV-Co-Ltd/Legacy.Maliev.Intranet/issues/332) tracks qualification of
+the build, dependency graph and delivery images. Check the protected branch and release
+record separately before using a candidate for deployment.
 
-The approved employee UI architecture is being introduced alongside the compatibility
-application so routes can move independently without a flag-day rewrite:
+The two applications coexist while employee routes move independently.
 
-- `Legacy.Maliev.Intranet.Client` is the standalone Blazor WebAssembly employee UI and consumes the released `Maliev.ShadcnBlazor` component library;
-- `Legacy.Maliev.Intranet.Bff` is the same-origin cookie, CSRF, authorization, proxy, upload, and SignalR boundary;
-- `Legacy.Maliev.Intranet.Contracts` contains browser-safe BFF DTOs only;
+- `Legacy.Maliev.Intranet.Client` hosts the employee UI and loads feature assemblies on demand.
+- `Legacy.Maliev.Intranet.Bff` is the same-origin cookie, CSRF, authorization, proxy, upload, and SignalR boundary.
+- `Legacy.Maliev.Intranet.Contracts` contains browser-safe BFF DTOs only.
 - `Legacy.Maliev.Intranet` remains the Razor Pages compatibility host until every route passes parity gates.
+
+Build new UI in native Razor with app-owned styles. The released `Maliev.ShadcnBlazor`
+packages remain pinned for existing screens while equivalent controls are verified.
+See the [component inventory and verification guide](docs/app-owned-components.md).
 
 Service credentials, access/refresh tokens, and session tickets must never enter the WASM
 client. The BFF must remain free of domain business logic and must authorize every server

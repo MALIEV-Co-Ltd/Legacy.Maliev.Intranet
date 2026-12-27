@@ -10,9 +10,10 @@ public sealed class ValidationEvidenceCallerContractTests
         {
             "      - name: Preserve actual runner validation evidence",
             "        if: always()",
-            "        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/preserve-validation-evidence@45ced0919a604459c7bb5baf7f38d7bc53d708ba",
+            "        uses: MALIEV-Co-Ltd/Legacy.Maliev.Workflows/actions/preserve-validation-evidence@e0ed7643d360e55b1a785fbae5ab7e053fe15a07",
             "        with:",
             "          results-directory: TestResults",
+            "          target-framework: net11.0",
             "          production-projects: |",
             "            Legacy.Maliev.Intranet.Bff",
             "            Legacy.Maliev.Intranet.Server",

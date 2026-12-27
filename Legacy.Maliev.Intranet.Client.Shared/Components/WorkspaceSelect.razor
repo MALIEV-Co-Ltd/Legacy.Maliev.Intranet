@@ -1,0 +1,84 @@
+@typeparam TItem
+@using System.Globalization
+@using System.Linq.Expressions
+@using Microsoft.AspNetCore.Components.Forms
+
+<WorkspaceField Id="@Id" Label="@Label" Required="@Required">
+    <select id="@Id" @bind:get="SelectedKey" @bind:set="ChooseAsync" disabled="@(Disabled || Items.Count == 0)"
+            aria-required="@(Required ? "true" : "false")"
+            aria-describedby="@(ValueExpression is not null ? Id + "-validation" : null)">
+        <option value="" disabled="@(!AllowEmpty || Required)">@Placeholder</option>
+        @for (var index = 0; index < Items.Count; index++)
+        {
+            <option value="@OptionKey(index)">@Display(Items[index])</option>
+        }
+    </select>
+    @if (ValueExpression is not null)
+    {
+        <div id="@(Id + "-validation")" aria-live="polite">
+            <ValidationMessage For="@ValueExpression" />
+        </div>
+    }
+</WorkspaceField>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Placeholder { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public Func<TItem, string> Display { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter] public TItem Value { get; set; } = default!;
+    [Parameter] public EventCallback<TItem> ValueChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool AllowEmpty { get; set; }
+    [Parameter] public Func<TItem, string>? Key { get; set; }
+    [Parameter] public Expression<Func<TItem>>? ValueExpression { get; set; }
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    private string OptionKey(int index) =>
+        Key is not null ? Key(Items[index]) : index.ToString(CultureInfo.InvariantCulture);
+
+    private string SelectedKey
+    {
+        get
+        {
+            for (var index = 0; index < Items.Count; index++)
+            {
+                if (EqualityComparer<TItem>.Default.Equals(Items[index], Value))
+                {
+                    return OptionKey(index);
+                }
+            }
+            return string.Empty;
+        }
+    }
+
+    private async Task ChooseAsync(string? key)
+    {
+        if (Disabled || Items.Count == 0) return;
+        var index = -1;
+        if (!string.IsNullOrEmpty(key))
+        {
+            for (var i = 0; i < Items.Count; i++)
+            {
+                if (OptionKey(i) == key)
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0) return;
+        }
+        else if (!AllowEmpty || Required)
+        {
+            return;
+        }
+
+        await ValueChanged.InvokeAsync(index < 0 ? default! : Items[index]);
+        if (EditContext is not null && ValueExpression is not null)
+        {
+            EditContext.NotifyFieldChanged(FieldIdentifier.Create(ValueExpression));
+        }
+    }
+}

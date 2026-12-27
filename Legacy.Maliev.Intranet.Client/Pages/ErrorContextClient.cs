@@ -28,15 +28,24 @@ internal static class ErrorContextClient
         }
 
         using var document = JsonDocument.Parse(buffer.AsMemory(0, total));
-        if (!document.RootElement.TryGetProperty("pageReference", out var value) ||
+        if (document.RootElement.ValueKind != JsonValueKind.Object ||
+            !document.RootElement.TryGetProperty("pageReference", out var value) ||
             value.ValueKind != JsonValueKind.String)
         {
             return null;
         }
 
-        var reference = value.GetString();
-        return reference is { Length: > 0 and <= 128 } && reference.All(c => !char.IsControl(c))
-            ? reference
-            : null;
+        try
+        {
+            var reference = value.GetString();
+            return reference is { Length: > 0 and <= 128 } && reference.All(c => !char.IsControl(c))
+                ? reference
+                : null;
+        }
+        catch (InvalidOperationException)
+        {
+            // A JSON string can contain an unpaired surrogate that cannot be decoded.
+            return null;
+        }
     }
 }

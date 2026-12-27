@@ -1,5 +1,32 @@
 # Real supplier pasted-address resolve persistence
 
+## .NET 11 application join
+
+The four supplier proofs use Catalog `f083e26ccaf74816041b298bd0e260ccc3c253f1`
+and Procurement `4ec8614b540b14de3e898cb52439585940a15a8b`.
+Each producer changes its historical API's direct Microsoft.AspNetCore.OpenApi
+reference from 10.0.12 to 10.0.14 to match the reviewed .NET 10 shared defaults.
+Each producer also updates its test-only YamlDotNet dependency from 16.3.0 to
+18.1.2. Application code is unchanged. The producer APIs target .NET 10. The
+Intranet and the acceptance host target .NET 11.
+They run in one process, so the joined build uses both targets of ServiceDefaults
+`abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0` and CompatibilityContracts
+`fe17b8cea8ace3eef5434f8b29c9038f5c975613`. Each retention script checks the
+actual revisions against these pins. Use the matching hosted workflow for a
+qualifying run. Its offline rejection controls must pass before the joined build.
+Before any backend is allocated, the host checks both target frameworks, exact
+source revisions and SHA-256 digests of the loaded assemblies against the
+corresponding Release build outputs. The graph tests reject mixed targets and
+historical pins. The workflow retains `supplier-join-graph.json` for seven days.
+It records names, targets, revisions, informational versions and SHA-256 digests
+for all seven artifacts, with a relative path for each of the five actual loads.
+
+The history below describes earlier qualification runs and their original source
+pins. Those receipts remain valid only for their recorded inputs. A build or an
+offline retention test cannot establish persistence, cleanup or browser parity.
+
+## Historical context
+
 This additive proof starts with ordinary synthetic supplier creation, then tests the existing SupplierView paste-address path against real pinned Catalog/BFF/Procurement/WASM. Exact resolver output is independently read from Catalog. Resolve cannot autoapply; choosing a candidate and editing its preview still preserve the form. Explicit Apply uses the reviewed detail only for Address1 and chosen Thai City/State/postcode11120. Ordinary PUT204, separate Procurement profile/address GET200 and full page reload preserve original supplier/address relationship IDs, Address2, Building, country66 and tax. Exactly one supplier/address remains.
 
 Missing CSRF400 and an employee missing ONLY locations.read403 deny resolution without mutation. The same employee successfully performs an ordinary manual supplier save204. Normal validators, permissions and save handlers remain unchanged; no browser lookup/domain interception is used. Synthetic RSA authority/nonlive IAM signed-claim fallback is explicit and does not qualify genuine Auth issuance/live IAM or whole AppHost.

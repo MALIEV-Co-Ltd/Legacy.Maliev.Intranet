@@ -1,0 +1,195 @@
+.workspace-grid {
+    --grid-wash: color-mix(in srgb, var(--workspace-action) 5%, var(--workspace-surface));
+    min-inline-size: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .875rem;
+    color: var(--workspace-ink);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.grid-tools,
+.grid-actions,
+.grid-feedback,
+.column-options {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .625rem;
+}
+
+.grid-tools {
+    justify-content: space-between;
+}
+
+.grid-search {
+    flex: 1 1 24rem;
+    max-inline-size: 36rem;
+    min-inline-size: 0;
+}
+
+input:focus-visible,
+.grid-scroll:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+svg {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+fieldset {
+    margin: 0;
+    padding: .25rem .75rem .5rem;
+    min-inline-size: 0;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+}
+
+legend {
+    padding-inline: .25rem;
+    font-weight: 600;
+}
+
+.column-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: var(--workspace-target);
+    padding-inline: .25rem;
+    cursor: pointer;
+}
+
+.column-options input {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    accent-color: var(--workspace-action);
+}
+
+.grid-feedback {
+    color: var(--workspace-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.grid-feedback span {
+    color: var(--workspace-ink);
+}
+
+[role="alert"] {
+    margin: 0;
+    padding: 1rem;
+    border-inline-start: .25rem solid var(--workspace-warning);
+    background: var(--grid-wash);
+}
+
+.grid-scroll {
+    container-type: inline-size;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+    background: var(--workspace-surface);
+    scroll-padding-inline-start: 7rem;
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    inline-size: 100%;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+
+th, td {
+    padding: .4375rem .75rem;
+    text-align: start;
+    vertical-align: middle;
+    border-block-end: 1px solid var(--workspace-line);
+}
+
+th {
+    background: var(--grid-wash);
+    color: var(--workspace-muted);
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+th[aria-sort] {
+    color: var(--workspace-action);
+}
+
+th:first-child,
+tr:not(.detail-row) > td:first-child {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    inline-size: 1%;
+    border-inline-end: 1px solid var(--workspace-line);
+    text-align: center;
+}
+
+tr:not(.detail-row) > td:first-child {
+    background: var(--workspace-surface);
+}
+
+tbody:last-child tr:last-child td {
+    border-block-end: 0;
+}
+
+td[data-column] {
+    white-space: nowrap;
+}
+
+/* Keep long service identifiers to one row. The expanded row contains the complete values. */
+.cell-preview {
+    display: inline-block;
+    vertical-align: middle;
+    max-inline-size: clamp(16ch, 18cqi, 28ch);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.machine-value {
+    font-family: ui-monospace, monospace;
+    font-size: .8125rem;
+    line-height: 1.6;
+}
+
+tbody:is(:hover, :focus-within) tr td,
+.detail-row > td {
+    background: var(--grid-wash);
+}
+
+.detail-row td {
+    padding: 0;
+}
+
+.detail-row div {
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: 100cqi;
+    box-sizing: border-box;
+    padding: 1rem;
+    white-space: normal;
+}
+
+@media (max-width: 33rem) {
+    .grid-actions {
+        inline-size: 100%;
+    }
+
+    .grid-actions ::deep button {
+        flex: 1 1 6rem;
+    }
+
+    th, td {
+        padding-inline: .5rem;
+    }
+}

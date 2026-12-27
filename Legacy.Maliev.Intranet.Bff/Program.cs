@@ -1456,12 +1456,19 @@ app.MapGet("/bff/suppliers", (
 })
     .RequireAuthorization(LegacyEmployeePermissions.SuppliersRead);
 
+app.MapGet("/bff/suppliers/create-countries", CustomerRelationEndpointMapper.CountriesAsync)
+    .RequireAuthorization(LegacyEmployeePermissions.SuppliersCreate);
+
+app.MapGet("/bff/suppliers/edit-countries", CustomerRelationEndpointMapper.CountriesAsync)
+    .RequireAuthorization(LegacyEmployeePermissions.SuppliersRead);
+
 app.MapPost("/bff/suppliers", async (
     SupplierCreateRequest request,
     HttpContext context,
     Legacy.Maliev.Intranet.Suppliers.SupplierCreationService workflow,
     CancellationToken cancellationToken) =>
 {
+    request.AllowMissingAddress = true;
     var validationResults = new List<ValidationResult>();
     if (!Validator.TryValidateObject(request, new ValidationContext(request), validationResults, true))
     {
@@ -2498,7 +2505,8 @@ app.MapGet("/bff/employees", async (
         try
         {
             var page = await response.Content.ReadFromJsonAsync<EmployeeListPage>(cancellationToken);
-            return page is null || page.Items is null
+            return page is null || page.Items is null || page.Items.Any(employee => employee is null) ||
+                page.Items.Select(employee => employee.Id).Distinct().Count() != page.Items.Count
                 ? Results.Problem(statusCode: StatusCodes.Status502BadGateway, title: "Invalid EmployeeService response")
                 : Results.Ok(page);
         }

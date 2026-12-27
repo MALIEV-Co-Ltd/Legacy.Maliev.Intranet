@@ -109,3 +109,32 @@
     --legacy-background: var(--shadcn-background);
     --legacy-brand-logo-filter: invert(1);
 }
+
+/* App-owned controls share the existing user-selected theme. */
+:root {
+    --workspace-surface: #fff;
+    --workspace-line: #d5dee9;
+    --workspace-ink: #12243c;
+    --workspace-muted: #455870;
+    --workspace-action: #164ac4;
+    --workspace-action-hover: #103a9d;
+    --workspace-on-action: #fff;
+    --workspace-focus: #1858dd;
+    --workspace-warning: #993a0d;
+    --workspace-danger: #ad1d32;
+    --workspace-radius: .5rem;
+    --workspace-target: max(44px, 2.75rem);
+}
+
+:root[data-maliev-theme="dark"] {
+    --workspace-surface: #172130;
+    --workspace-line: #3d516b;
+    --workspace-ink: #f6f9ff;
+    --workspace-muted: #c0cee1;
+    --workspace-action: #a5c6ff;
+    --workspace-action-hover: #c6dbff;
+    --workspace-on-action: #102447;
+    --workspace-focus: #a5c6ff;
+    --workspace-warning: #ffb489;
+    --workspace-danger: #ffadba;
+}

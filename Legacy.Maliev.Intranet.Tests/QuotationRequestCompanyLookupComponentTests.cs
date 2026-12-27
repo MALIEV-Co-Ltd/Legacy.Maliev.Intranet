@@ -5,7 +5,6 @@ using System.Text.Json;
 using Bunit;
 using Legacy.Maliev.Intranet.Client.Shared.Components;
 using Legacy.Maliev.Intranet.Contracts;
-using Maliev.ShadcnBlazor.Components.Forms;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,7 +67,7 @@ public sealed class QuotationRequestCompanyLookupComponentTests : BunitContext
         using var boundary = new ComponentBoundary { LookupStatus = status };
         var cut = RenderPage(boundary);
         var search = cut.FindComponent<LookupSearchField<LookupCompany>>();
-        await cut.InvokeAsync(() => search.FindComponent<ShadcnInput<string>>().Instance.ValueChanged.InvokeAsync("Synthetic company"));
+        await search.Find("#request-company-lookup").InputAsync("Synthetic company");
         cut.WaitForAssertion(() => Assert.Equal(1, boundary.LookupCount));
         var expectedStatus = Services.GetRequiredService<IStringLocalizer<LookupResources>>()[status == HttpStatusCode.Forbidden ? "Forbidden" : "Unavailable"].Value;
         cut.WaitForAssertion(() => Assert.Equal(expectedStatus, search.Find("[role=status]").TextContent));

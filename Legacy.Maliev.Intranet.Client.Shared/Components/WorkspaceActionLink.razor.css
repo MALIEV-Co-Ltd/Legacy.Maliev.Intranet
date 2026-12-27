@@ -1,0 +1,44 @@
+.workspace-action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    max-inline-size: 100%;
+    min-block-size: var(--workspace-target);
+    padding: .625rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--workspace-radius);
+    background: var(--workspace-action);
+    color: var(--workspace-on-action);
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.workspace-action-link svg {
+    flex: none;
+}
+
+.workspace-action-link:hover {
+    background: var(--workspace-action-hover);
+    color: var(--workspace-on-action);
+}
+
+.workspace-action-link:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 3px;
+}
+
+@media (max-width: 30rem) {
+    .workspace-action-link {
+        inline-size: 100%;
+    }
+}
+
+@media (forced-colors: active) {
+    .workspace-action-link {
+        border-color: LinkText;
+    }
+}

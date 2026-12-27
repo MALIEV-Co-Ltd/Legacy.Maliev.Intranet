@@ -23,8 +23,10 @@ public sealed class EmployeesCreateWasmMigrationContractTests
         Assert.Contains("model.Password", page, StringComparison.Ordinal);
         Assert.Contains("model.ConfirmPassword", page, StringComparison.Ordinal);
         Assert.Contains("submitting", page, StringComparison.Ordinal);
-        Assert.Contains("X-CSRF-TOKEN", page, StringComparison.Ordinal);
-        Assert.Contains("JsonContent.Create(model)", page, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.Add(\"X-CSRF-TOKEN\", session.CsrfToken)", page, StringComparison.Ordinal);
+        Assert.Contains("var snapshot = new CreateEmployeeAccountRequest", page, StringComparison.Ordinal);
+        Assert.Contains("if (disposed || !Unchanged()) return;", page, StringComparison.Ordinal);
+        Assert.Contains("JsonContent.Create(snapshot)", page, StringComparison.Ordinal);
         Assert.Contains("HttpMethod.Post, \"/bff/employees\"", page, StringComparison.Ordinal);
         Assert.Contains("NavigateToLogin", page, StringComparison.Ordinal);
         Assert.Contains("AlertRole=\"ShadcnAlertRole.Alert\"", page, StringComparison.Ordinal);

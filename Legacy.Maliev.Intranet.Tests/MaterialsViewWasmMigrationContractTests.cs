@@ -101,10 +101,19 @@ public sealed class MaterialsViewWasmMigrationContractTests
         Assert.Contains("AvailableSurfaceFinishes", page, StringComparison.Ordinal);
         Assert.Contains("/bff/catalog/colors", page, StringComparison.Ordinal);
         Assert.Contains("/bff/catalog/surface-finishes", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/catalog/materials/{Id}/colors", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/catalog/materials/{Id}/surface-finishes", page, StringComparison.Ordinal);
-        Assert.Contains("SyncAssociationSetAsync", page, StringComparison.Ordinal);
-        Assert.Contains("X-CSRF-TOKEN", page, StringComparison.Ordinal);
+        Assert.Contains("var requestedId = Id;", page, StringComparison.Ordinal);
+        Assert.Contains("/bff/catalog/materials/{requestedId}/colors", page, StringComparison.Ordinal);
+        Assert.Contains("/bff/catalog/materials/{requestedId}/surface-finishes", page, StringComparison.Ordinal);
+        Assert.Contains("if (!IsCurrentLoad(revision, requestedId)) return;", page, StringComparison.Ordinal);
+        Assert.Contains("material.Id != requestedId", page, StringComparison.Ordinal);
+        Assert.Contains("var snapshot = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(model, System.Text.Json.JsonSerializerOptions.Web);", page, StringComparison.Ordinal);
+        Assert.Contains("HttpMethod.Put, $\"/bff/catalog/materials/{materialId}\"", page, StringComparison.Ordinal);
+        Assert.Contains("new ByteArrayContent(snapshot)", page, StringComparison.Ordinal);
+        Assert.Contains("var colorSnapshot = selectedColorIds.ToHashSet();", page, StringComparison.Ordinal);
+        Assert.Contains("var finishSnapshot = selectedSurfaceFinishIds.ToHashSet();", page, StringComparison.Ordinal);
+        Assert.Contains("SyncAssociationSetAsync(persistedColorIds, colorSnapshot, \"colors\", materialId, IsCurrentSave)", page, StringComparison.Ordinal);
+        Assert.Contains("SyncAssociationSetAsync(persistedSurfaceFinishIds, finishSnapshot, \"surface-finishes\", materialId, IsCurrentSave)", page, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.Add(\"X-CSRF-TOKEN\", session.CsrfToken)", page, StringComparison.Ordinal);
 
         Assert.True(
             File.Exists(Path.Combine(root, "Legacy.Maliev.Intranet", "Pages", "Materials", "View.cshtml")),

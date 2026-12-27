@@ -32,9 +32,13 @@ public sealed class PurchaseOrdersViewWasmMigrationContractTests
         Assert.Contains("@page \"/PurchaseOrders/View\"", page, StringComparison.Ordinal);
         Assert.Contains("[SupplyParameterFromQuery", page, StringComparison.Ordinal);
         Assert.Contains("@attribute [Authorize]", page, StringComparison.Ordinal);
-        Assert.Contains("/bff/purchase-orders/{Id}", page, StringComparison.Ordinal);
-        Assert.Contains("HttpMethod.Delete", page, StringComparison.Ordinal);
-        Assert.Contains("X-CSRF-TOKEN", page, StringComparison.Ordinal);
+        Assert.Contains("var requestId = Id;", page, StringComparison.Ordinal);
+        Assert.Contains("bool Current() => !disposed && revision == requestRevision && Id == requestId;", page, StringComparison.Ordinal);
+        Assert.Contains("Http.GetForPresentationAsync($\"/bff/purchase-orders/{requestId}\")", page, StringComparison.Ordinal);
+        Assert.Contains("loaded.Id != requestId", page, StringComparison.Ordinal);
+        Assert.Contains("detail?.Id != requestId", page, StringComparison.Ordinal);
+        Assert.Contains("HttpMethod.Delete, $\"/bff/purchase-orders/{requestId}\"", page, StringComparison.Ordinal);
+        Assert.Contains("request.Headers.Add(\"X-CSRF-TOKEN\", session.CsrfToken)", page, StringComparison.Ordinal);
         Assert.Contains("<ShadcnTable", page, StringComparison.Ordinal);
         Assert.Contains("<ShadcnAlertDialog", page, StringComparison.Ordinal);
         Assert.Contains("<ShadcnAlertDialogAction", page, StringComparison.Ordinal);

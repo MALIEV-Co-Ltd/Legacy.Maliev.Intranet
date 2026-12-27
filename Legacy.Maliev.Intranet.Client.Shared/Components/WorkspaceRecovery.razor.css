@@ -1,0 +1,35 @@
+.workspace-recovery {
+    inline-size: min(100%, 35rem);
+    margin-block: clamp(.5rem, 9vh, 6rem);
+    margin-inline: auto;
+    padding: clamp(1.125rem, 4vw, 2rem);
+    border: 1px solid var(--workspace-line);
+    border-radius: .875rem;
+    background: var(--workspace-surface);
+    color: var(--workspace-ink);
+    overflow-wrap: anywhere;
+}
+
+.workspace-recovery svg {
+    display: block;
+    color: var(--workspace-warning);
+}
+
+.workspace-recovery h1 {
+    margin: 1rem 0 .5rem;
+    font-weight: 600;
+    font-size: clamp(1.375rem, 3vw, 1.75rem);
+    line-height: 1.35;
+    text-wrap: balance;
+}
+
+.workspace-recovery p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--workspace-muted);
+}
+
+.workspace-recovery [role="alert"] {
+    margin-block-end: 1.5rem;
+}

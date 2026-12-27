@@ -6,23 +6,26 @@
 
 <PageTitle>@Text["PageTitle"]</PageTitle>
 
-<div class="legacy-content-container legacy-content-container--small py-8">
-    <ShadcnAlert Variant="ShadcnAlertVariant.Destructive" AlertRole="ShadcnAlertRole.Alert">
-        <ShadcnAlertTitle><ShadcnTypography Variant="ShadcnTypographyVariant.H1" Class="mb-2">@Text["Heading"]</ShadcnTypography></ShadcnAlertTitle>
-        <ShadcnAlertDescription>
-            <ShadcnTypography Class="mb-4">@Text["Description"]</ShadcnTypography>
-            @if (DisplayCode is int code)
-            {
-                <ShadcnTypography Class="mb-2">@Text["StatusLabel"] <code>@(code)</code></ShadcnTypography>
-            }
-            @if (!string.IsNullOrEmpty(_pageReference))
-            {
-                <ShadcnTypography Class="mb-4">@Text["PageReferenceLabel"] <code>@_pageReference</code></ShadcnTypography>
-            }
-        </ShadcnAlertDescription>
-        <ShadcnAlertAction><LegacyLink Href="/Dashboard" Role="LegacyLinkRole.Navigation" AriaLabel="@Text["Dashboard"]">@Text["Dashboard"]</LegacyLink></ShadcnAlertAction>
-    </ShadcnAlert>
-</div>
+<WorkspaceRecovery Heading="@Text["Heading"]" Description="@Text["Description"]">
+    <AdditionalInformation>
+        @if (DisplayCode is not null || !string.IsNullOrEmpty(_pageReference))
+        {
+            <dl class="recovery-details">
+                @if (DisplayCode is int code)
+                {
+                    <div><dt>@Text["StatusLabel"]</dt><dd><code>@(code)</code></dd></div>
+                }
+                @if (!string.IsNullOrEmpty(_pageReference))
+                {
+                    <div><dt>@Text["PageReferenceLabel"]</dt><dd><code>@_pageReference</code></dd></div>
+                }
+            </dl>
+        }
+    </AdditionalInformation>
+    <Action>
+        <WorkspaceActionLink Href="/Dashboard">@Text["Dashboard"]</WorkspaceActionLink>
+    </Action>
+</WorkspaceRecovery>
 
 @code {
     [Parameter]

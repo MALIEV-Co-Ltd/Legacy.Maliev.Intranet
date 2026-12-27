@@ -21,16 +21,17 @@ public sealed class CustomersPrivateFailureWorkflowContractTests
         var preserve = workflow.IndexOf("- name: Preserve actual runner validation evidence", StringComparison.Ordinal);
         Assert.True(shared >= 0 && shared < strictBuild && strictBuild < coverageVerify && coverageVerify < focus && focus < proof && proof < preserve);
         Assert.Contains("timeout-minutes: 120", workflow, StringComparison.Ordinal);
-        Assert.Contains("ref: 02377791d346e25216c114522b3bfdb6f0f19a16", workflow, StringComparison.Ordinal);
-        Assert.Contains("ref: 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7", workflow, StringComparison.Ordinal);
-        Assert.Contains("test \"$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)\" = 02377791d346e25216c114522b3bfdb6f0f19a16", workflow[..shared], StringComparison.Ordinal);
-        Assert.Contains("test \"$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)\" = 78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7", workflow[..shared], StringComparison.Ordinal);
+        Assert.Contains("ref: abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0", workflow, StringComparison.Ordinal);
+        Assert.Contains("ref: fe17b8cea8ace3eef5434f8b29c9038f5c975613", workflow, StringComparison.Ordinal);
+        Assert.Contains("test \"$(git -C .dependencies/Legacy.Maliev.ServiceDefaults rev-parse HEAD)\" = abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0", workflow[..shared], StringComparison.Ordinal);
+        Assert.Contains("test \"$(git -C .dependencies/Legacy.Maliev.CompatibilityContracts rev-parse HEAD)\" = fe17b8cea8ace3eef5434f8b29c9038f5c975613", workflow[..shared], StringComparison.Ordinal);
         Assert.Contains("-warnaserror", workflow[..focus], StringComparison.Ordinal);
         Assert.Contains("--no-build --no-restore", workflow[focus..proof], StringComparison.Ordinal);
         Assert.Contains("FullyQualifiedName~Legacy.Maliev.Intranet.Tests.BffCustomersPrivateFailureObservationTests", workflow[focus..proof], StringComparison.Ordinal);
         Assert.Contains("trx;LogFileName=customers-private-failure.trx", workflow[focus..proof], StringComparison.Ordinal);
         Assert.Contains("verify-customers-private-failure-focus.py", workflow[proof..preserve], StringComparison.Ordinal);
-        Assert.Contains("actions/preserve-validation-evidence@45ced0919a604459c7bb5baf7f38d7bc53d708ba", workflow[preserve..], StringComparison.Ordinal);
+        Assert.Contains("actions/preserve-validation-evidence@e0ed7643d360e55b1a785fbae5ab7e053fe15a07", workflow[preserve..], StringComparison.Ordinal);
+        Assert.Contains("          target-framework: net11.0", workflow[preserve..], StringComparison.Ordinal);
         Assert.DoesNotContain("--filter", workflow[shared..strictBuild], StringComparison.Ordinal);
     }
 }

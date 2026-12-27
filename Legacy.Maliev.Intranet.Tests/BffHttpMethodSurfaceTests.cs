@@ -62,8 +62,8 @@ public sealed class BffHttpMethodSurfaceTests
             .ToArray();
 
         Assert.Equal(ExpectedEndpointSurface, actual);
-        Assert.Equal(109, actual.Length);
-        Assert.Equal(60, actual.Count(value => value.StartsWith("GET ", StringComparison.Ordinal)));
+        Assert.Equal(111, actual.Length);
+        Assert.Equal(62, actual.Count(value => value.StartsWith("GET ", StringComparison.Ordinal)));
         Assert.Equal(24, actual.Count(value => value.StartsWith("POST ", StringComparison.Ordinal)));
         Assert.Equal(16, actual.Count(value => value.StartsWith("PUT ", StringComparison.Ordinal)));
         Assert.Equal(9, actual.Count(value => value.StartsWith("DELETE ", StringComparison.Ordinal)));
@@ -374,6 +374,8 @@ public sealed class BffHttpMethodSurfaceTests
         GET /bff/quotations/{id:int}
         GET /bff/session
         GET /bff/suppliers
+        GET /bff/suppliers/create-countries
+        GET /bff/suppliers/edit-countries
         GET /bff/suppliers/{id:int}
         POST /bff/catalog/materials
         POST /bff/catalog/materials/{id:int}/colors/{colorId:int}

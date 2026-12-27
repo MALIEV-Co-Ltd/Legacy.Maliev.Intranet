@@ -1,0 +1,52 @@
+.workspace-pager,
+.workspace-pager label,
+.page-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.workspace-pager {
+    justify-content: end;
+    gap: .75rem 1.25rem;
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.workspace-pager label {
+    margin-inline-end: auto;
+}
+
+.workspace-pager select {
+    min-block-size: var(--workspace-target);
+    padding-inline: .75rem;
+    border: 1px solid var(--workspace-line);
+    border-radius: var(--workspace-radius);
+    background: var(--workspace-surface);
+    color: var(--workspace-ink);
+    font: inherit;
+}
+
+.workspace-pager select:focus-visible {
+    outline: 3px solid var(--workspace-focus);
+    outline-offset: 2px;
+}
+
+.page-buttons svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (max-width: 40rem) {
+    .workspace-pager {
+        justify-content: start;
+    }
+
+    .page-buttons {
+        flex-basis: 100%;
+    }
+}

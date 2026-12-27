@@ -1,11 +1,12 @@
 @page "/not-found"
 @attribute [AllowAnonymous]
+@using Legacy.Maliev.Intranet.Client.Shared.Components
 @inject IStringLocalizer<NotFound> Text
 
 <PageTitle>@Text["PageTitle"]</PageTitle>
 
-<div class="legacy-not-found" role="alert">
-    <ShadcnTypography Variant="ShadcnTypographyVariant.H1">@Text["Heading"]</ShadcnTypography>
-    <ShadcnTypography>@Text["Description"]</ShadcnTypography>
-    <ShadcnButton Href="/Dashboard">@Text["Dashboard"]</ShadcnButton>
-</div>
+<WorkspaceRecovery Heading="@Text["Heading"]" Description="@Text["Description"]">
+    <Action>
+        <WorkspaceActionLink Href="/Dashboard">@Text["Dashboard"]</WorkspaceActionLink>
+    </Action>
+</WorkspaceRecovery>

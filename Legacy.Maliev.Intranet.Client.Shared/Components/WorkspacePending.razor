@@ -1,0 +1,8 @@
+<div class="workspace-pending" role="status" aria-atomic="true">
+    <span aria-hidden="true"></span>
+    @Label
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+}

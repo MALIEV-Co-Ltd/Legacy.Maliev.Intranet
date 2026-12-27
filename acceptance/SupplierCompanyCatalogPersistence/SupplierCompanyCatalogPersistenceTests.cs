@@ -82,7 +82,7 @@ public sealed class SupplierCompanyCatalogPersistenceTests
                 ["ConnectionStrings:SupplierDbContext"] = postgres.GetConnectionString(),
                 ["ConnectionStrings:PurchaseOrderDbContext"] = postgres.GetConnectionString(),
                 ["ConnectionStrings:CatalogDbContext"] = postgres.GetConnectionString(),
-                ["ConnectionStrings:CountryDbContext"] = postgres.GetConnectionString(),
+                ["ConnectionStrings:CountryDbContext"] = await backends.CreateCountryReferenceAsync(timeout.Token),
                 ["ConnectionStrings:CurrencyDbContext"] = postgres.GetConnectionString(),
                 ["Services:Auth"] = "https://127.0.0.1/", // Procurement composition stays fail closed; these non-live routes use exact signed claims.
                 ["Services:IAM"] = "https://127.0.0.1/",
@@ -102,6 +102,7 @@ public sealed class SupplierCompanyCatalogPersistenceTests
             owner.Register("catalog-http", _ => { catalogClient?.Dispose(); return Task.CompletedTask; });
             await owner.StartAsync(catalogLease, token => Task.Run(() => catalogClient = catalog.CreateClient(), token));
             catalogClient.Timeout = TimeSpan.FromSeconds(20);
+            await SupplierBackends.VerifyCountryReferenceAsync(catalogClient, timeout.Token);
             var procurement = owner.Acquire("procurement-factory", () => new RuntimeFactory<ProcurementApi::Program>(owner, settings, "Production"), (value, _) => value.DisposeAsync().AsTask(), phase: 3);
             var procurementLease = owner.Register("procurement-startup", _ => Task.CompletedTask);
             procurement.UseKestrel(0);
@@ -184,7 +185,10 @@ public sealed class SupplierCompanyCatalogPersistenceTests
             await page.Locator("#supplier-tax-number").FillAsync("0123456789012");
             await page.Locator("#supplier-address-1").FillAsync("Synthetic manual street");
             await page.Locator("#supplier-address-2").FillAsync("Synthetic floor 2");
-            await page.Locator("#supplier-country-id").FillAsync("66");
+            var country = page.Locator("#supplier-country-id");
+            await country.SelectOptionAsync("66");
+            await Assertions.Expect(country).ToHaveValueAsync("66");
+            Assert.Equal("Thailand", await country.Locator("option:checked").InnerTextAsync());
             await page.Locator("#supplier-address-lookup-enabled").ClickAsync();
             var lookupResponse = await page.RunAndWaitForResponseAsync(
                 () => page.Locator("#supplier-address-lookup-postcode-first").FillAsync("10110"),

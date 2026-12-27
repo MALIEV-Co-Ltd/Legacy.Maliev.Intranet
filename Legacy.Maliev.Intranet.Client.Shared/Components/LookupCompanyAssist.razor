@@ -6,10 +6,7 @@
 
 <section aria-labelledby="@(Id + "-heading")">
     <h3 id="@(Id + "-heading")">@Text["CompanyLookup"]</h3>
-    <ShadcnField Orientation="ShadcnFieldOrientation.Horizontal" Disabled="@Disabled">
-        <ShadcnCheckbox id="@(Id + "-tax-id")" Value="@taxId" ValueChanged="ChangeTypeAsync" Disabled="@Disabled" />
-        <ShadcnFieldLabel For="@(Id + "-tax-id")">@Text["SearchTaxId"]</ShadcnFieldLabel>
-    </ShadcnField>
+    <WorkspaceCheckbox Id="@(Id + "-tax-id")" Label="@Text["SearchTaxId"]" Value="@taxId" ValueChanged="ChangeTypeAsync" Disabled="@Disabled" />
     <LookupSearchField TItem="LookupCompany" Id="@Id" Label="@Text["CompanySearch"]" Value="@(selected!)" ValueChanged="ChooseAsync" Display="Display" Search="SearchAsync" MinimumLength="@(taxId ? 13 : 2)" ScopeKey="@(taxId.ToString())" Disabled="@Disabled" />
     <p>@Text["CompanyManual"]</p>
     @if (selected is not null)
@@ -28,7 +25,7 @@
     [Parameter] public EventCallback<LookupCompany> Selected { get; set; }
     private bool taxId;
     private LookupCompany? selected;
-    private Task ChangeTypeAsync(bool? value) { if (!Disabled) { taxId = value == true; selected = null; } return Task.CompletedTask; }
+    private Task ChangeTypeAsync(bool value) { if (!Disabled) { taxId = value; selected = null; } return Task.CompletedTask; }
     private async Task<LookupSearchPage<LookupCompany>> SearchAsync(string q, string? cursor, CancellationToken ct)
     {
         var page = await new LookupClient(Http).SearchCompaniesAsync(q, taxId,

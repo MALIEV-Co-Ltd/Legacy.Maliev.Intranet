@@ -26,8 +26,8 @@ ISSUER_COMMIT = "f7079f133b1e607b8909636a5114ebccc73b27bc"
 PINS = {
     "auth": (".dependencies/Legacy.Maliev.AuthService", ISSUER_COMMIT),
     "employee": (".dependencies/Legacy.Maliev.EmployeeService", "8a8a619b021e9dc71607fa279aa12257844b6359"),
-    "defaults": (".dependencies/Legacy.Maliev.ServiceDefaults", "02377791d346e25216c114522b3bfdb6f0f19a16"),
-    "contracts": (".dependencies/Legacy.Maliev.CompatibilityContracts", "78e48ffc4ee000df0510cba5e7c7a3c4c4d539d7"),
+    "defaults": (".dependencies/Legacy.Maliev.ServiceDefaults", "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0"),
+    "contracts": (".dependencies/Legacy.Maliev.CompatibilityContracts", "fe17b8cea8ace3eef5434f8b29c9038f5c975613"),
 }
 
 def guid(value):

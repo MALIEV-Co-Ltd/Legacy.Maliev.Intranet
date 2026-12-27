@@ -1,0 +1,153 @@
+{
+  "producerDependencies": {
+    "Legacy.Maliev.AuthService.Api": {
+      "MassTransit.Abstractions": [
+        "9.2.3",
+        "9.2.5"
+      ],
+      "MassTransit.RabbitMQ": [
+        "9.2.3",
+        "9.2.5"
+      ],
+      "Microsoft.AspNetCore.Authentication.JwtBearer": [
+        "10.0.12",
+        "10.0.14"
+      ],
+      "Microsoft.AspNetCore.OpenApi": [
+        "10.0.12",
+        "10.0.14"
+      ],
+      "Microsoft.Extensions.Caching.StackExchangeRedis": [
+        "10.0.12",
+        "10.0.14"
+      ],
+      "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": [
+        "10.0.12",
+        "10.0.14"
+      ],
+      "Microsoft.Extensions.Http.Resilience": [
+        "10.10.0",
+        "10.11.0"
+      ],
+      "Microsoft.Extensions.ServiceDiscovery": [
+        "10.10.0",
+        "10.11.0"
+      ],
+      "Microsoft.OpenApi": [
+        "2.12.2",
+        "2.13.0"
+      ],
+      "OpenTelemetry.Exporter.OpenTelemetryProtocol": [
+        "1.19.1",
+        "1.20.1"
+      ],
+      "OpenTelemetry.Extensions.Hosting": [
+        "1.19.1",
+        "1.20.1"
+      ],
+      "OpenTelemetry.Instrumentation.AspNetCore": [
+        "1.19.0",
+        "1.20.2"
+      ],
+      "OpenTelemetry.Instrumentation.Http": [
+        "1.19.0",
+        "1.20.2"
+      ],
+      "OpenTelemetry.Instrumentation.Runtime": [
+        "1.19.0",
+        "1.20.1"
+      ],
+      "Scalar.AspNetCore": [
+        "2.17.13",
+        "2.19.0"
+      ]
+    },
+    "Legacy.Maliev.AuthService.Infrastructure": {
+      "Microsoft.Bcl.Cryptography": [
+        null,
+        "10.0.16"
+      ]
+    },
+    "Legacy.Maliev.CustomerService.Api": {
+      "Microsoft.AspNetCore.OpenApi": [
+        "10.0.12",
+        "10.0.14"
+      ]
+    },
+    "Legacy.Maliev.QuotationService.Api": {
+      "Microsoft.AspNetCore.OpenApi": [
+        "10.0.12",
+        "10.0.14"
+      ],
+      "Microsoft.EntityFrameworkCore.Relational": [
+        "10.0.13",
+        "10.0.14"
+      ]
+    }
+  },
+  "sources": {
+    "AuthService": {
+      "infrastructurePackagesSha256": "f0e40cc96296d5041608e9dcbf5393ad1f40d822bdfc4d0d3629596f471890f2",
+      "packagesSha256": "9fd8122c1847a0b6b7a7c5a0ed2d3911d1ba06c45f886a8bbbd1d4fe1febc49b",
+      "revision": "f7079f133b1e607b8909636a5114ebccc73b27bc",
+      "tree": "154a609324814e4f672e33c4c2e6ab5daea12839"
+    },
+    "CompatibilityContracts": {
+      "revision": "fe17b8cea8ace3eef5434f8b29c9038f5c975613",
+      "tree": "2d3bcdc7f093fac096128dfb00193aa145776c5b"
+    },
+    "CustomerRevision": {
+      "packagesSha256": "18747395d68854ee9c20fdab9d82fd60f7c5e4afaa628337516f010f6e69f658",
+      "revision": "cebf45e8e1eeb600d760a565f8b0970c7f434148",
+      "tree": "cf50cf6d953e2a0da073007835d82cf5bebd27c2"
+    },
+    "CustomerService": {
+      "packagesSha256": "18747395d68854ee9c20fdab9d82fd60f7c5e4afaa628337516f010f6e69f658",
+      "revision": "f80f574354c40e9b67fa26c94a3fead352ad22dd",
+      "tree": "8fd20627ecc07ff3e2b1cdb1bcccf99dbf665470"
+    },
+    "EmployeeService": {
+      "packagesSha256": "18747395d68854ee9c20fdab9d82fd60f7c5e4afaa628337516f010f6e69f658",
+      "revision": "8a8a619b021e9dc71607fa279aa12257844b6359",
+      "tree": "6ea0d3ebc0f5ce7e3fca29f75677524ecda3aa55"
+    },
+    "QuotationService": {
+      "packagesSha256": "37abbb86fcdf3668ad2c98c61a7f4c588db57dbfabe0cc3530b22a3c5232acb0",
+      "revision": "3c7fd8562cb61bd8e5b67095ed540c6aed1a9ecf",
+      "tree": "b8a50484406cd17cc996321bc990f7c67a94033d"
+    },
+    "ServiceDefaults": {
+      "revision": "abfd1a32cd6b4e96cd7657eb662d90f0d3dd9de0",
+      "tree": "df23f958efb9525f3e519b6e92e4bb0032812d6d"
+    }
+  },
+  "suites": {
+    "CustomerAdministrationProducerJoin": {
+      "packagesSha256": "f0c82f3db48a7516520bea671a70b2b7751e4ef17a5f859b617739047e3c6311",
+      "producers": [
+        "AuthService",
+        "CustomerService"
+      ]
+    },
+    "CustomerRevision": {
+      "packagesSha256": "8f8c5c4988bfe40fde94a0297d51bf79a84cffdce3792a1502b9fa54b2197b86",
+      "producers": [
+        "AuthService",
+        "CustomerRevision"
+      ]
+    },
+    "EmployeeAdministration": {
+      "packagesSha256": "f0c82f3db48a7516520bea671a70b2b7751e4ef17a5f859b617739047e3c6311",
+      "producers": [
+        "AuthService",
+        "EmployeeService"
+      ]
+    },
+    "QuotationRequestFinderPersistence": {
+      "packagesSha256": "d9f525d7db600e4a7e51f39cdfbd9bdca8255dd5481e060ef862b52a243518d3",
+      "producers": [
+        "QuotationService"
+      ]
+    }
+  }
+}

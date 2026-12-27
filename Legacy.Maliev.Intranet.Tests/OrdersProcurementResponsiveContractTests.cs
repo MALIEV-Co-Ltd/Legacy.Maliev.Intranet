@@ -111,9 +111,14 @@ public sealed class OrdersProcurementResponsiveContractTests
         Assert.Contains("@media (max-width: 800px)", createStyles, StringComparison.Ordinal);
         Assert.Contains(".purchase-order-addresses", createStyles, StringComparison.Ordinal);
 
-        Assert.Contains("ProcurementInputField TValue=\"int\"", supplierCreate, StringComparison.Ordinal);
-        Assert.Contains("@bind-Value=\"model.CountryId\"", supplierCreate, StringComparison.Ordinal);
-        Assert.Contains("Min=\"1\"", supplierCreate, StringComparison.Ordinal);
+        foreach (var editor in new[] { supplierCreate, supplierView })
+        {
+            Assert.Contains("<SupplierCountrySelect ", editor, StringComparison.Ordinal);
+            Assert.Contains("@bind-Value=\"model.CountryId\"", editor, StringComparison.Ordinal);
+            Assert.Contains("Countries=\"@countries\"", editor, StringComparison.Ordinal);
+            Assert.Contains("value.Id <= 0", editor, StringComparison.Ordinal);
+            Assert.Contains("values.Select(value => value.Id).Distinct().Count() != values.Length", editor, StringComparison.Ordinal);
+        }
         Assert.Contains("supplier-danger-zone", supplierView, StringComparison.Ordinal);
         Assert.Contains("purchase-order-danger-zone", purchaseView, StringComparison.Ordinal);
         Assert.Contains("else if (!string.IsNullOrWhiteSpace(error) && detail is null)", purchaseView, StringComparison.Ordinal);

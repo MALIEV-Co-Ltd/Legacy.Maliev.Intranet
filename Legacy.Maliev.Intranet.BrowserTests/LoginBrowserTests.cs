@@ -271,6 +271,7 @@ public sealed class LoginBrowserTests(
         var nonceFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var loginFinished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var loginFailed = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var navigationReady = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         void CountAndCaptureFailedAsset(IRequest request, Uri uri, int status, string failureCategory)
         {
             lock (failedAssetDiagnosticGate)
@@ -414,6 +415,24 @@ public sealed class LoginBrowserTests(
                 Body = "{\"redirectUrl\":\"/Employees/Create\"}",
             });
         });
+        // The client force-loads a new document after consuming the login response. Keep the
+        // current document alive until Chromium reports the exact request's terminal event.
+        await page.RouteAsync(new Uri(published.BaseUri, "Employees/Create").AbsoluteUri, async route =>
+        {
+            if (route.Request.IsNavigationRequest && route.Request.Frame == page.MainFrame && route.Request.Method == "GET")
+            {
+                try
+                {
+                    var terminal = await Task.WhenAny(loginFinished.Task, loginFailed.Task).WaitAsync(TimeSpan.FromSeconds(10));
+                    navigationReady.TrySetResult(terminal == loginFinished.Task);
+                }
+                catch (TimeoutException)
+                {
+                    navigationReady.TrySetResult(false);
+                }
+            }
+            await route.ContinueAsync();
+        });
         await page.RouteAsync("**/bff/employees", route =>
         {
             creates.Enqueue((route.Request.Headers.GetValueOrDefault("x-csrf-token"), route.Request.PostData ?? ""));
@@ -482,6 +501,8 @@ public sealed class LoginBrowserTests(
             AssertNoFailedAssets();
             throw;
         }
+        Assert.True(await navigationReady.Task.WaitAsync(TimeSpan.FromSeconds(10)),
+            "The employee document must wait for the exact login request to finish.");
         var login = Assert.Single(logins);
         Assert.Equal("published-form-csrf", login.Csrf);
         using (var body = System.Text.Json.JsonDocument.Parse(login.Body))

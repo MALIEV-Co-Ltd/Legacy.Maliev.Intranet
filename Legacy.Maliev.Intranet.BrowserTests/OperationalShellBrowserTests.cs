@@ -184,10 +184,17 @@ public sealed class OperationalShellBrowserTests(
         Assert.True(await language.EvaluateAsync<bool>(
             "element => element.getBoundingClientRect().width >= 44 && element.getBoundingClientRect().height >= 44"));
 
+        // The preference changes in the old document before the same-URL reload starts.
+        var previousDocument = await page.EvaluateAsync<double>("performance.timeOrigin");
         await language.ClickAsync();
         await page.GetByRole(AriaRole.Option, new() { Name = "ไทย", Exact = true }).ClickAsync();
-        await page.WaitForFunctionAsync("() => localStorage.getItem('maliev_culture') === 'th-TH'");
-        await page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
+        await page.WaitForFunctionAsync(
+            """
+            previous => performance.timeOrigin !== previous &&
+                performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd > 0 &&
+                document.documentElement.lang === 'th'
+            """,
+            previousDocument);
         Assert.Equal("th-TH", await page.EvaluateAsync<string>("localStorage.getItem('maliev_culture')"));
 
         if (width <= 720)
@@ -810,6 +817,13 @@ public sealed class OperationalShellBrowserTests(
 
     private static async Task StubProductionBoundariesAsync(IPage page, Task? layoutSessionReady = null)
     {
+        // The authenticated shell includes the sign-in script but never initializes it.
+        // Keep console failures visible while serving only this unused script locally.
+        await page.RouteAsync("https://accounts.google.com/**", route =>
+            route.Request is { Method: "GET", ResourceType: "script", Url: "https://accounts.google.com/gsi/client" }
+                ? route.FulfillAsync(new() { Status = 200, ContentType = "text/javascript", Body = "" })
+                : route.AbortAsync());
+
         var session = JsonSerializer.Serialize(new
         {
             isAuthenticated = true,

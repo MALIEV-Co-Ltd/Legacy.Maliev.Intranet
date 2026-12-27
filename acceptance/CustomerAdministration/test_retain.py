@@ -42,7 +42,7 @@ class RetainerControls(unittest.TestCase):
 
     def test_valid_shared_theory_ids_and_no_parameter_retention(self):
         proof = self.verify()
-        self.assertEqual(111, len(proof["executionIds"]))
+        self.assertEqual(112, len(proof["executionIds"]))
         self.assertNotIn("PRIVATE-PARAMETER", str(proof))
 
     def test_identical_duplicate_definition_allowed(self):

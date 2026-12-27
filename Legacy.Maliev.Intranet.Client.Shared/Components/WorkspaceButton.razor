@@ -1,0 +1,19 @@
+<button @ref="element" type="button" class="@(Quiet ? "workspace-button quiet" : "workspace-button")"
+        disabled="@Disabled" aria-label="@AriaLabel" aria-controls="@Controls"
+        aria-expanded="@Expanded?.ToString().ToLowerInvariant()" @onclick="@OnClick">
+    @ChildContent
+</button>
+
+@code {
+    private ElementReference element;
+
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Controls { get; set; }
+    [Parameter] public bool? Expanded { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Quiet { get; set; }
+    [Parameter, EditorRequired] public EventCallback OnClick { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+
+    public ValueTask FocusAsync() => element.FocusAsync();
+}
