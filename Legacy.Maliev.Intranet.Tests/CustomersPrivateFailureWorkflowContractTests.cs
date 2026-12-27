@@ -30,7 +30,8 @@ public sealed class CustomersPrivateFailureWorkflowContractTests
         Assert.Contains("FullyQualifiedName~Legacy.Maliev.Intranet.Tests.BffCustomersPrivateFailureObservationTests", workflow[focus..proof], StringComparison.Ordinal);
         Assert.Contains("trx;LogFileName=customers-private-failure.trx", workflow[focus..proof], StringComparison.Ordinal);
         Assert.Contains("verify-customers-private-failure-focus.py", workflow[proof..preserve], StringComparison.Ordinal);
-        Assert.Contains("actions/preserve-validation-evidence@45ced0919a604459c7bb5baf7f38d7bc53d708ba", workflow[preserve..], StringComparison.Ordinal);
+        Assert.Contains("actions/preserve-validation-evidence@e0ed7643d360e55b1a785fbae5ab7e053fe15a07", workflow[preserve..], StringComparison.Ordinal);
+        Assert.Contains("          target-framework: net11.0", workflow[preserve..], StringComparison.Ordinal);
         Assert.DoesNotContain("--filter", workflow[shared..strictBuild], StringComparison.Ordinal);
     }
 }
